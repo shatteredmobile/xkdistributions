@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XK Distribution Stock</title>
+<meta name="claude:search" content="Wholesale stock list for XK Distribution LLC: phones, tablets, laptops and watches currently available, one row per unit with grade, carrier and battery health. Each unit shows the last four digits of its IMEI. Prices are shown only to approved buyers after they sign in. Visitors create a buyer account (business name, shipping address, resale certificate or tax ID), the owner approves it, and approved buyers sign in to see prices and place orders on the page. A clean white inventory table with a request list beside it.">
+<meta name="description" content="Devices currently available from XK Distribution LLC. Build a list and send it to order.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a wholesale storefront. Sticky header (logo, pill search, account, bag), a category bar, a hero panel, model tiles, then a grid of unit cards. The buyer's list is a drawer that slides in from the right. */
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --soft:#f3f4f6; --panel:#ffffff; --ink:#16181c; --muted:#6b7280; --line:#e7e9ee; --line2:#d3d7de;
+  --accent:#0a7f86; --accent-soft:#e0f2f2; --dark:#16181c; --dark-ink:#ffffff; --dark-muted:#a8b0bb;
+  --wa:#1a9c4c; --ok:#17794a; --ok-soft:#e2f4ea; --warn:#8a5a00; --warn-soft:#fbefd2; --bad:#b3441e; --bad-soft:#fbe6dd;
+  --new:#5b3fb8; --new-soft:#ece7fb; --open:#1f5fae; --open-soft:#e3eefb;
+  --display:"Outfit","Avenir Next","Segoe UI",Arial,sans-serif; --body:"Figtree","Segoe UI",Helvetica,Arial,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{background:var(--bg);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+.top .bar{display:flex;align-items:center;gap:18px;padding-block:12px}
+.brand{font:700 20px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;flex:none}
+.brand span{display:block;font:500 9.5px/1 var(--display);letter-spacing:.4em;color:var(--muted);margin-top:5px}
+.search{flex:1 1 auto;max-width:460px;min-width:0;position:relative}
+.search input{width:100%;padding:11px 16px 11px 42px;border:1px solid transparent;border-radius:999px;background:var(--soft);font-size:15px}
+.search input:focus{outline:none;border-color:var(--line2);background:var(--bg)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--muted)}
+.top nav{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14.5px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg{width:17px;height:17px;flex:none}
+.acct{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.acct i{font-style:normal;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 13px/1 var(--display);flex:none}
+.acct b{color:var(--ink);font-weight:600;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct button:not(.who){border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.bag{position:relative;border:0;background:var(--soft);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none}
+.bag:hover{background:var(--line)}
+.bag svg{width:20px;height:20px}
+.bag .n{position:absolute;top:-4px;right:-4px;background:#e0352b;color:#fff;border-radius:999px;font:700 11px/1 var(--body);padding:4px 6px;min-width:19px;text-align:center}
+.bag .n[data-n="0"]{display:none}
+.cats{border-top:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
+.tab{border:0;background:transparent;border-radius:999px;padding:8px 16px;font-weight:500;font-size:14.5px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tab:hover{background:var(--soft)}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+@media (max-width:720px){
+  .wrap{padding-inline:14px}
+  .top .bar{flex-wrap:wrap;gap:10px}
+  .search{order:5;flex-basis:100%;max-width:none}
+  .acct b,.top .btn.wa span{display:none}
+  .top .btn.wa{padding:0;width:42px;height:42px}
+}
+
+/* hero */
+.hero{background:linear-gradient(120deg,var(--soft),color-mix(in srgb,var(--accent-soft) 70%,var(--soft)));border-radius:22px;margin-top:20px;padding:38px 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px;align-items:center;overflow:hidden}
+.hero .eyebrow{font:600 12px/1 var(--display);letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font:600 clamp(30px,4.6vw,48px)/1.05 var(--display);margin:12px 0 0;text-wrap:balance}
+.hero h1 b{font-weight:800}
+.hero p{margin:12px 0 0;color:var(--muted);max-width:52ch}
+.counts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:14px;color:var(--muted)}
+.counts b{color:var(--ink);font-variant-numeric:tabular-nums}
+.counts .live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:7px}
+.gate{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.gate .btn{padding:12px 22px;font-size:15.5px}
+.hero-art{display:flex;justify-content:center;align-items:flex-end;gap:14px;height:190px}
+.hero-art svg{height:100%;width:auto;filter:drop-shadow(0 14px 22px #0f172a26)}
+.hero-art svg:nth-child(1){height:78%;transform:rotate(-7deg)}
+.hero-art svg:nth-child(3){height:84%;transform:rotate(7deg)}
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding:26px 22px}.hero-art{display:none}}
+
+/* model tiles + filters */
+.sec-h{display:flex;align-items:baseline;gap:12px;margin:30px 0 12px}
+#inv{scroll-margin-top:130px}
+.sec-h h2{font:600 26px/1.1 var(--display);margin:0}
+.sec-h span{font-size:14px;color:var(--muted)}
+.tab.menu{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+.tab.menu svg{width:16px;height:16px}
+.tab.menu[aria-expanded="true"]{background:var(--soft)}
+.mega{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 24px 40px #0f172a24;max-height:calc(100vh - 120px);overflow-y:auto;z-index:19}
+.mega-in{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-block:18px 26px}
+.feat{display:grid;gap:10px;align-content:start}
+.fcard{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--soft);border-radius:14px;padding:10px 14px;text-align:left;cursor:pointer;min-height:62px}
+.fcard:hover{background:var(--line)}
+.fcard b{display:block;font:600 15.5px/1.2 var(--body)}
+.fcard small{color:var(--muted);font-size:13px}
+.fcard svg{height:44px;width:auto;flex:none}
+.mega-r{border-left:1px solid var(--line);padding-left:28px;min-width:0}
+.mega-h{font-size:13px;color:var(--muted);margin-bottom:10px}
+.mcols{columns:4 150px;column-gap:26px}
+.mgroup{margin-bottom:16px}
+.mgroup h3{break-after:avoid}
+.model{break-inside:avoid}
+.mgroup h3{font:700 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.model{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:6px 8px;margin-left:-8px;border-radius:8px;font-size:15px;text-align:left;cursor:pointer}
+.model i{font-style:normal;color:var(--muted);font-size:13px}
+.model:hover{background:var(--soft)}
+.model[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.model[aria-pressed="true"] i{color:inherit;opacity:.7}
+.mega-scrim{position:fixed;inset:0;background:#0f172a40;z-index:15;backdrop-filter:blur(3px)}
+.picked{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+.picked::after{content:" ✕";color:var(--muted)}
+@media (max-width:720px){.mega-in{grid-template-columns:1fr;gap:16px}.mega-r{border-left:0;padding-left:0}.feat{grid-template-columns:1fr 1fr}.fcard svg{display:none}.mcols{columns:2 130px}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+select{padding:9px 14px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);font-size:14.5px;max-width:100%}
+.sec-h.inv{flex-wrap:wrap;align-items:center}
+
+/* product grid */
+.tbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.group{grid-column:1/-1;font:600 18px/1.2 var(--display);margin:14px 0 0;display:flex;gap:10px;align-items:baseline}
+.group:first-child{margin-top:0}
+.group span{font:400 13.5px/1 var(--body);color:var(--muted)}
+.unit{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.unit:hover{border-color:var(--line2);box-shadow:0 6px 18px #0f172a12}
+.unit.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.unit>input{position:absolute;opacity:0;pointer-events:none}
+.unit:has(>input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.pic{background:var(--soft);border-radius:11px;height:150px;display:grid;place-items:center;position:relative}
+.pic svg{height:112px;width:auto}
+.pic .pill{position:absolute;top:8px;left:8px}
+.pic .left{position:absolute;top:9px;right:9px;font:600 11.5px/1 var(--body);color:var(--muted)}
+.name{font:600 15px/1.25 var(--body);margin-top:10px;min-width:0}
+.sub{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.spec{font-size:13px;color:var(--muted);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.imei{font:500 11.5px/1 var(--mono);color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid #00000026}
+.tag{font:600 10px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;padding:3px 6px;border-radius:5px;white-space:nowrap}
+.tag.gt{background:var(--ok-soft);color:var(--ok)} .tag.ngt{background:var(--warn-soft);color:var(--warn)} .tag.sim{background:var(--open-soft);color:var(--open)}
+.pill{display:inline-block;font-weight:700;font-size:11.5px;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.pill.sealed{background:var(--new-soft);color:var(--new)} .pill.open{background:var(--open-soft);color:var(--open)}
+.pill.a{background:var(--ok-soft);color:var(--ok)} .pill.b{background:var(--warn-soft);color:var(--warn)} .pill.c{background:var(--bad-soft);color:var(--bad)} .pill.u{background:var(--line);color:var(--muted)}
+.car.locked{font-weight:600;color:var(--ink)}
+.bat{font:500 12.5px/1 var(--mono)} .bat.hi{color:var(--ok)} .bat.lo{color:var(--bad)}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px}
+.price{font:700 18px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.price.ask{font:600 13.5px/1.1 var(--body);color:var(--muted)}
+.price.lock{font:600 13.5px/1.2 var(--body);color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.add{border:1px solid var(--line2);border-radius:999px;padding:7px 13px;font:600 13.5px/1 var(--body);white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.add::before{content:"+";font-size:15px;line-height:.8}
+.unit:hover .add{border-color:var(--ink)}
+.unit.on .add{background:var(--accent);border-color:var(--accent);color:#fff}
+.unit.on .add::before{content:"✓"}
+.empty{grid-column:1/-1;padding:44px 16px;text-align:center;color:var(--muted)}
+.more{display:flex;margin:18px auto 0}
+@media (min-width:721px){.dock{display:none!important}}
+@media (max-width:520px){.tbl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.unit{padding:9px}.pic{height:116px}.pic svg{height:86px}.add{padding:7px 10px}.filters{margin-left:0;width:100%}.filters select{flex:1;min-width:0}}
+
+/* list drawer */
+.cart{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:var(--panel);z-index:40;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s;box-shadow:-16px 0 40px #0f172a2e;overflow-y:auto}
+.cart.show{transform:none}
+.cart-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 18px 12px}
+.cart-h h2{font:700 20px/1 var(--display);margin:0}
+.cart-h span{font-size:13px;color:var(--muted);margin-left:auto}
+.cart-h .x{border:0;background:var(--soft);border-radius:50%;width:34px;height:34px;cursor:pointer}
+.items{flex:1 0 auto;border-top:1px solid var(--line)}
+.item{display:flex;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line)}
+.item .t{flex:1;min-width:0;font-weight:600;font-size:14.5px}
+.item .t small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.step{display:flex;align-items:center;gap:2px}
+.step button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);cursor:pointer;line-height:1;font-size:15px}
+.step b{font:600 13px/1 var(--mono);min-width:22px;text-align:center}
+.hint{padding:22px 18px;color:var(--muted);font-size:14.5px}
+.total{background:var(--dark);color:var(--dark-ink);padding:16px 18px 20px;display:grid;gap:10px}
+.total .line{display:flex;justify-content:space-between;align-items:baseline}
+.total .line span{color:var(--dark-muted);font-size:14px}
+.total .line b{font:700 24px/1 var(--display)}
+.total .units{font-size:13px;color:var(--dark-muted);margin-top:-6px}
+.total .note{font-size:12.5px;color:var(--dark-muted);margin:0}
+.total .btn{border-color:transparent;border-radius:12px;padding:11px 14px}
+.total .btn.light{background:#fff;color:#14181d}
+.total .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.total .ghost{background:transparent;border-color:#ffffff40;color:#fff;font-size:14px;padding:9px 10px}
+.total .clear{background:none;border:0;color:var(--dark-muted);font-size:13px;text-decoration:underline;cursor:pointer;justify-self:start;padding:0}
+.said{font-size:13px;color:var(--dark-muted);min-height:1.2em;margin:0}
+.oform{display:grid;gap:8px;border-top:1px solid #ffffff26;padding-top:12px}
+.oform h3{font:700 16px/1.2 var(--display);margin:0}
+.oform label{display:grid;gap:4px;font-size:12.5px;color:var(--dark-muted)}
+.oform textarea{width:100%;padding:9px 10px;border:1px solid #ffffff33;border-radius:9px;background:#ffffff12;color:#fff;font:inherit;font-size:15px;min-height:58px;resize:vertical}
+.oform textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.oform .err{color:#ffb59a;font-size:13px;margin:0;min-height:0}
+.done{background:#ffffff14;border:1px solid #ffffff33;border-radius:12px;padding:12px 14px;font-size:14px}
+.done b{display:block;font:700 17px/1.2 var(--display);margin-bottom:4px}
+.done .btn{margin-top:10px}
+.unit.gone{cursor:default;opacity:.55}.unit.gone .add.off{background:var(--soft);color:var(--muted);border-color:var(--line)}
+.acct .who{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;text-decoration:none;font:inherit;color:inherit}
+.mbox.wide{max-width:560px}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.acard{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.acard h3{font:700 16px/1.2 var(--display);margin:0 0 12px}
+.ptabs{display:flex;gap:4px;background:var(--soft);border-radius:10px;padding:4px;margin-bottom:6px}
+.ptabs button{flex:1;border:0;background:none;border-radius:8px;padding:8px 10px;font:600 14px/1.2 var(--body);color:var(--muted);cursor:pointer}
+.ptabs button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0002}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow div{min-width:0;flex:1}
+.prow small{display:block;font:500 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.prow span{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all}
+.prow button{border:0;background:none;border-radius:8px;width:34px;height:34px;cursor:pointer;color:var(--muted);flex:none;display:grid;place-items:center}
+.prow button:hover{background:var(--soft);color:var(--ink)}
+.prow button.ok{color:#15803d}
+.orow{border-bottom:1px solid var(--line);padding:8px 0}.orow:last-child{border-bottom:0}
+.orow summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}.orow summary::-webkit-details-marker{display:none}
+.orow summary span:first-child{flex:1;min-width:0}.orow small{display:block;color:var(--muted);font-size:12.5px}
+.orow ul{margin:8px 0 2px;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.ost{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--warn-soft);color:var(--warn)}.ost.ok{background:var(--ok-soft);color:var(--ok)}.ost.off{background:var(--soft);color:var(--muted)}
+.pnote{font-size:13px;color:var(--muted);margin:10px 0 0}
+.drow{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:14.5px;padding:4px 0}.drow span:first-child{color:var(--muted)}.drow span:last-child{overflow-wrap:anywhere}
+.or{font-size:12.5px;color:var(--dark-muted);text-align:center;margin:2px 0 -2px}
+.scrim{position:fixed;inset:0;background:#0008;z-index:35}
+.dock{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--dark);color:#fff;border-radius:16px;padding:10px 10px 10px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 30px #0006;max-width:560px;margin-inline:auto}
+.dock b{font:700 17px/1 var(--display)} .dock small{display:block;color:var(--dark-muted);font-size:12.5px;margin-top:3px}
+.dock .btn{background:#fff;color:#14181d;border-color:#fff}
+
+/* account dialog */
+.modal{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
+.mbox{background:var(--panel);border-radius:18px;width:100%;max-width:520px;padding:22px 24px 24px;box-shadow:0 20px 60px #0008;position:relative}
+.mbox h2{font:700 22px/1.1 var(--display);margin:0 0 4px}
+.mbox .lead{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.mbox .x{position:absolute;top:12px;right:12px;border:0;background:var(--soft);border-radius:50%;width:32px;height:32px;cursor:pointer}
+.mtabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:4px;margin-bottom:14px}
+.mtabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px;font-weight:600;cursor:pointer;color:var(--muted)}
+.mtabs button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px #0000001f}
+.aform{display:grid;gap:10px}
+.aform label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.aform input,.aform textarea{width:100%;padding:10px 11px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);font-size:15px;font-weight:400;color:var(--ink)}
+.aform textarea{min-height:64px;resize:vertical}
+.aform .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.aform .pair{grid-template-columns:1fr}}
+.aform .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.aform .err{color:var(--bad);font-size:14px;margin:0}
+.aform .small{font-size:13px;color:var(--muted);margin:0}
+.aform .btn{border-radius:12px;padding:12px}
+.ok-box{background:var(--ok-soft);color:var(--ok);border-radius:12px;padding:14px;font-size:15px}
+.ok-box b{display:block;font-size:16px;margin-bottom:4px}
+
+/* footer */
+.foot{background:var(--soft);margin-top:44px;padding:28px 0 110px;color:var(--muted);font-size:14px;line-height:1.6}
+.foot .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 32px}
+.foot b{color:var(--ink)}
+.foot .sel{user-select:all}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <div class="brand" id="co-brand">XK<span>Distribution</span></div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search model, color, grade, IMEI…" aria-label="Search stock"></label>
+    <nav>
+      <span class="acct" id="acct" hidden><button type="button" class="who" id="acct-open" title="My account and how to pay"><i id="acct-ini"></i><b id="acct-name"></b></button><button type="button" id="signout">Sign out</button></span>
+      <button class="btn" id="signin-top" type="button">Sign in</button>
+      <a class="btn wa" id="wa-top" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.1A8.5 8.5 0 1 1 21 11.5z"/></svg><span>WhatsApp</span></a>
+      <button class="bag" id="open-list" type="button" aria-label="Your list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="n" id="nav-n" data-n="0">0</span></button>
+    </nav>
+  </div>
+  <div class="cats"><div class="wrap"><div class="tabs" id="tabs" role="group" aria-label="Device type"></div></div></div>
+  <div class="mega" id="mega" hidden><div class="wrap mega-in">
+    <div class="feat" id="feat"></div>
+    <div class="mega-r"><div class="mega-h">All models in stock</div><div class="mcols" id="models"></div></div>
+  </div></div>
+</header>
+<div class="mega-scrim" id="mega-scrim" hidden></div>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Wholesale</div>
+      <h1>Checked and graded <b>devices, ready to ship</b></h1>
+      <p>Every unit is tested and listed one by one, with its grade, carrier and battery health. Approved buyers sign in to see prices and order.</p>
+      <div class="counts"><span class="live"><b id="s-units">0</b> units in stock</span><span><b id="s-models">0</b> models</span><span>Updated <b id="s-upd">—</b></span></div>
+      <div class="gate" id="gate"><button class="btn dark" type="button" data-auth="up">Create buyer account</button><button class="btn" type="button" data-auth="in">Sign in</button></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 60 120"><rect x="2" y="2" width="56" height="116" rx="11" fill="#c9a98a"/><rect x="8" y="8" width="24" height="26" rx="7" fill="#00000022"/><circle cx="15" cy="15" r="4.2" fill="#1c1f24"/><circle cx="25" cy="15" r="4.2" fill="#1c1f24"/><circle cx="15" cy="26" r="4.2" fill="#1c1f24"/></svg>
+      <svg viewBox="0 0 60 120"><rect x="2" y="2" width="56" height="116" rx="11" fill="#23262d"/><rect x="5.5" y="5.5" width="49" height="109" rx="8" fill="#3b4250"/><rect x="21" y="9" width="18" height="5" rx="2.5" fill="#23262d"/></svg>
+      <svg viewBox="0 0 60 120"><rect x="2" y="2" width="56" height="116" rx="11" fill="#4a5fd0"/><rect x="8" y="8" width="24" height="26" rx="7" fill="#00000022"/><circle cx="15" cy="15" r="4.2" fill="#1c1f24"/><circle cx="25" cy="26" r="4.2" fill="#1c1f24"/></svg>
+    </div>
+  </section>
+
+  <main>
+    <div class="sec-h inv" id="inv"><h2 id="inv-h">In stock</h2><span id="inv-n"></span><button class="picked" id="picked" type="button" hidden></button>
+      <div class="filters">
+        <select id="grade" aria-label="Grade"><option value="">Grade: all</option><option value="New">New / sealed</option><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C and below</option></select>
+        <select id="carrier" aria-label="Carrier"><option value="">Carrier: all</option></select>
+        <select id="sort" aria-label="Sort"><option value="model">Sort: newest models</option><option value="grade">Sort: best grade</option><option value="battery">Sort: highest battery</option><option value="low">Sort: price low to high</option><option value="high">Sort: price high to low</option></select>
+      </div>
+    </div>
+    <div class="tbl" id="tbl"></div>
+    <button class="btn more" id="more" type="button" hidden>Show more</button>
+  </main>
+</div>
+
+<footer class="foot"><div class="wrap">
+  <div><b>Grades.</b> New Sealed, New Open and HSO (hard sealed open) are unused. A is light wear, B is visible wear, C is heavy wear. /S means the screen was replaced.</div>
+  <div><b>Unlock GT</b> means the carrier unlock is guaranteed. <b>No GT</b> means the phone was unlocked but the unlock is not guaranteed. A carrier name means the phone is locked to that carrier.</div>
+  <div>Prices are shown to approved buyers after signing in. They are per unit in USD and do not include shipping. Stock changes daily, so we confirm availability when you send your list. Call, text or WhatsApp <b class="sel" id="c-phone"></b>, or email <b class="sel" id="c-email"></b>.</div>
+</div></footer>
+
+<aside class="cart" id="cart" aria-label="Your list">
+  <div class="cart-h"><h2>Your list</h2><span id="cart-n">0 units</span><button class="x" id="close-list" type="button" aria-label="Close list">✕</button></div>
+  <div class="items" id="items"></div>
+  <div class="total">
+    <div class="line"><span>Total</span><b id="cart-total">$0</b></div>
+    <div class="units" id="cart-units">0 units</div>
+    <p class="note" id="cart-note">Prices are per unit in USD, before shipping. We confirm each unit is still available when you send your list.</p>
+    <div class="done" id="done" role="status" hidden></div>
+    <button class="btn light full" id="place" type="button" disabled>Place order</button>
+    <form class="oform" id="oform" hidden novalidate>
+      <h3>Confirm your order</h3>
+      <p class="note" id="o-who"></p>
+      <label>Note (optional)<textarea id="o-note" name="note" maxlength="1000" placeholder="Timing, a different shipping address, questions"></textarea></label>
+      <p class="err" id="o-err" role="alert"></p>
+      <button class="btn light full" id="o-send" type="submit">Send order</button>
+      <p class="note">No payment now. We check every unit, then send you an invoice.</p>
+    </form>
+    <p class="or">or send your list yourself</p>
+    <a class="btn ghost full" id="send-wa" href="#" target="_blank" rel="noopener">Send list on WhatsApp</a>
+    <div class="two"><a class="btn ghost" id="send-mail" href="#">Email list</a><button class="btn ghost" id="copy" type="button">Copy list</button></div>
+    <p class="said" id="said" role="status"></p>
+    <button class="clear" id="clear" type="button">Clear list</button>
+  </div>
+</aside>
+<div class="dock" id="dock" hidden><div><b id="dock-n">0 units</b><small id="dock-sum">on your list</small></div><button class="btn" id="dock-open" type="button">Review and send</button></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="modal" id="acctm" hidden role="dialog" aria-modal="true" aria-labelledby="acctm-h"><div class="mbox wide">
+  <button class="x" id="acctm-x" type="button" aria-label="Close">✕</button>
+  <p class="eyebrow">My account</p>
+  <h2 id="acctm-h"></h2>
+  <div class="acard" id="paycard" hidden><h3>How to pay</h3><div class="ptabs" id="ptabs"></div><div id="prows"></div><p class="pnote">Please wait for your invoice before paying, and put your order or invoice number in the payment note.</p></div>
+  <div class="acard" id="myorders" hidden><h3>Your orders</h3><div id="orows"></div></div>
+  <div class="acard"><h3>Account details</h3><div id="adetails"></div><p class="pnote">Need to update your details? Message us on WhatsApp.</p></div>
+</div></div>
+<div class="modal" id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="auth-h"><div class="mbox">
+  <button class="x" id="auth-x" type="button" aria-label="Close">✕</button>
+  <h2 id="auth-h">Buyer account</h2>
+  <p class="lead">Wholesale buyers only. Approved accounts see prices and can order on this page.</p>
+  <div class="mtabs"><button type="button" id="t-in" aria-pressed="true">Sign in</button><button type="button" id="t-up" aria-pressed="false">Create account</button></div>
+  <form class="aform" id="f-in" novalidate>
+    <label>Email<input id="i-email" type="email" autocomplete="email" maxlength="120"></label>
+    <label>Password<input id="i-pw" type="password" autocomplete="current-password" maxlength="200"></label>
+    <p class="err" id="i-err" role="alert"></p>
+    <button class="btn dark full" id="i-go" type="submit">Sign in</button>
+    <p class="small">Forgot your password? Message us on WhatsApp and we'll reset it.</p>
+  </form>
+  <form class="aform" id="f-up" hidden novalidate>
+    <div class="pair"><label>Your name<input id="u-name" autocomplete="name" maxlength="80"></label><label>Business name<input id="u-business" autocomplete="organization" maxlength="120"></label></div>
+    <div class="pair"><label>Email<input id="u-email" type="email" autocomplete="email" maxlength="120"></label><label>Phone<input id="u-phone" type="tel" autocomplete="tel" maxlength="40"></label></div>
+    <div class="pair"><label>Country<input id="u-country" autocomplete="country-name" maxlength="60"></label><label>WhatsApp number (if different)<input id="u-whatsapp" type="tel" maxlength="40"></label></div>
+    <label>Shipping address<textarea id="u-address" autocomplete="street-address" maxlength="400" placeholder="Street, city, state or province, postal code"></textarea></label>
+    <label>Resale certificate number or tax ID<input id="u-taxid" maxlength="80"></label>
+    <label>Password (at least 8 characters)<input id="u-pw" type="password" autocomplete="new-password" maxlength="200"></label>
+    <div class="trap" aria-hidden="true"><label>Website<input id="u-web" tabindex="-1" autocomplete="off"></label></div>
+    <p class="err" id="u-err" role="alert"></p>
+    <button class="btn dark full" id="u-go" type="submit">Create account</button>
+    <p class="small">We review every account by hand, usually within one business day, and contact you once it's approved.</p>
+  </form>
+  <div class="ok-box" id="u-ok" hidden><b>Thanks, your account is waiting for approval.</b>We review every sign-up by hand and will contact you once it's approved. Then sign in here with your email and password to see prices.</div>
+</div></div>
+
+<script id="stock-data" type="application/json">{"updated":"2026-12-16T17:47","company":{"name":"XK Distribution LLC","phone":"(646) 204-4114","email":"xxkdistribution@gmail.com","addr":"Chesapeake, VA"},"units":[{"d":"Nintendo Switch","m":"","c":"Blue","p":"","g":"","b":null,"k":"Console","gt":0,"s":0,"q":1,"i":"4105"},{"d":"Apple Watch S11 42mm","m":"","c":"Gold","p":"Unlocked","g":"New Open","b":null,"k":"Watch","gt":0,"s":0,"q":1,"i":"2441"},{"d":"Apple Watch SE 2 40mm","m":"","c":"Starlight","p":"Unlocked","g":"New Sealed","b":null,"k":"Watch","gt":0,"s":0,"q":1,"i":"2645"},{"d":"Apple Watch SE 3 40mm","m":"","c":"Starlight","p":"Unlocked","g":"New Sealed","b":null,"k":"Watch","gt":0,"s":0,"q":1,"i":"4876"},{"d":"Apple Watch SE3 40mm","m":"","c":"","p":"Unlocked","g":"New Open","b":null,"k":"Watch","gt":0,"s":0,"q":1,"i":"2742"},{"d":"Beats Studio Pro","m":"","c":"","p":"","g":"","b":null,"k":"Audio","gt":0,"s":0,"q":1,"i":""},{"d":"iPhone 11","m":"128GB","c":"Black","p":"Unlocked","g":"A-","b":72,"k":"Phone","gt":0,"s":0,"q":1,"i":"8080"},{"d":"iPhone 11 Pro","m":"64GB","c":"Green","p":"Unlocked","g":"B","b":78,"k":"Phone","gt":0,"s":0,"q":1,"i":"8604"},{"d":"iPhone 12","m":"64GB","c":"Black","p":"Unlocked","g":"B","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"5532"},{"d":"iPhone 12","m":"128GB","c":"Black","p":"Unlocked","g":"A","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"7746"},{"d":"iPhone 12 Pro Max","m":"256GB","c":"White","p":"Unlocked","g":"A","b":94,"k":"Phone","gt":0,"s":0,"q":1,"i":"2391"},{"d":"iPhone 13","m":"128GB","c":"Black","p":"ATT","g":"B","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"1659"},{"d":"iPhone 13","m":"128GB","c":"Pink","p":"Unlocked","g":"B","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"0440"},{"d":"iPhone 13","m":"128GB","c":"Blue","p":"Unlocked","g":"B-","b":70,"k":"Phone","gt":0,"s":0,"q":1,"i":"4149"},{"d":"iPhone 13","m":"128GB","c":"Red","p":"Unlocked","g":"B-","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"5942"},{"d":"iPhone 13","m":"128GB","c":"Blue","p":"Unlocked","g":"B-","b":64,"k":"Phone","gt":0,"s":0,"q":1,"i":"5245"},{"d":"iPhone 13","m":"128GB","c":"Black","p":"Unlocked","g":"B-","b":78,"k":"Phone","gt":0,"s":0,"q":1,"i":"9861"},{"d":"iPhone 13","m":"128GB","c":"Black","p":"Unlocked","g":"C","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"5026"},{"d":"iPhone 13 Pro","m":"256GB","c":"Green","p":"Unlocked","g":"A-","b":81,"k":"Phone","gt":0,"s":0,"q":1,"i":"7960"},{"d":"iPhone 13 Pro","m":"512GB","c":"Blue","p":"Unlocked","g":"A-","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"9393"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Gold","p":"Unlocked","g":"A","b":89,"k":"Phone","gt":0,"s":0,"q":1,"i":"0973"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Green","p":"Unlocked","g":"B","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"4414"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Blue","p":"Unlocked","g":"B-","b":71,"k":"Phone","gt":0,"s":0,"q":1,"i":"6580"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Silver","p":"Unlocked","g":"B","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"9907"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Blue","p":"Unlocked","g":"A-","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"9450"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Black","p":"Unlocked","g":"A-","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"9531"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Green","p":"ATT","g":"A","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"8312"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Black","p":"Unlocked","g":"B","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"3218"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Blue","p":"Unlocked","g":"B-","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"7963"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Blue","p":"Unlocked","g":"C","b":71,"k":"Phone","gt":0,"s":0,"q":1,"i":"4536"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Gold","p":"Unlocked","g":"C","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"4638"},{"d":"iPhone 13 Pro Max","m":"256GB","c":"Blue","p":"ATT","g":"A","b":81,"k":"Phone","gt":0,"s":0,"q":1,"i":"3562"},{"d":"iPhone 13 Pro Max","m":"256GB","c":"Green","p":"Unlocked","g":"A/S","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"2303"},{"d":"iPhone 13 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"B","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"1182"},{"d":"iPhone 13 Pro Max","m":"256GB","c":"Green","p":"Unlocked","g":"B","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"1757"},{"d":"iPhone 13 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"B-","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"6547"},{"d":"iPhone 13 Pro Max","m":"512GB","c":"Black","p":"Unlocked","g":"B","b":97,"k":"Phone","gt":0,"s":0,"q":1,"i":"7880"},{"d":"iPhone 14","m":"128GB","c":"Black","p":"Unlocked","g":"A","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"0619"},{"d":"iPhone 14","m":"128GB","c":"Blue","p":"Unlocked","g":"A-","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"8022"},{"d":"iPhone 14 Plus","m":"128GB","c":"Blue","p":"Unlocked","g":"A","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"9017"},{"d":"iPhone 14 Plus","m":"128GB","c":"Purple","p":"Unlocked","g":"A","b":89,"k":"Phone","gt":0,"s":0,"q":1,"i":"1843"},{"d":"iPhone 14 Plus","m":"128GB","c":"Red","p":"Unlocked","g":"A-","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"4779"},{"d":"iPhone 14 Plus","m":"128GB","c":"Black","p":"Unlocked","g":"B","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"9143"},{"d":"iPhone 14 Plus","m":"128GB","c":"Purple","p":"Unlocked","g":"B","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"6505"},{"d":"iPhone 14 Plus","m":"128GB","c":"Blue","p":"Unlocked","g":"A","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"2837"},{"d":"iPhone 14 Plus","m":"128GB","c":"White","p":"Unlocked","g":"A","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"1426"},{"d":"iPhone 14 Plus","m":"128GB","c":"Blue","p":"Unlocked","g":"A-","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"1257"},{"d":"iPhone 14 Plus","m":"128GB","c":"Red","p":"Unlocked","g":"B","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"2061"},{"d":"iPhone 14 Plus","m":"128GB","c":"Purple","p":"Unlocked","g":"B-","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"3412"},{"d":"iPhone 14 Plus","m":"128GB","c":"Black","p":"Unlocked","g":"B-","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"4946"},{"d":"iPhone 14 Plus","m":"128GB","c":"Black","p":"Unlocked","g":"C","b":76,"k":"Phone","gt":0,"s":0,"q":1,"i":"1068"},{"d":"iPhone 14 Plus","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"5849"},{"d":"iPhone 14 Plus","m":"256GB","c":"Blue","p":"Unlocked","g":"A-","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"5649"},{"d":"iPhone 14 Plus","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":84,"k":"Phone","gt":0,"s":1,"q":1,"i":"6431"},{"d":"iPhone 14 Plus","m":"256GB","c":"Red","p":"Unlocked","g":"B","b":85,"k":"Phone","gt":0,"s":0,"q":1,"i":"2112"},{"d":"iPhone 14 Plus","m":"256GB","c":"Blue","p":"Unlocked","g":"B","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"8614"},{"d":"iPhone 14 Plus","m":"256GB","c":"Black","p":"Unlocked","g":"C","b":89,"k":"Phone","gt":0,"s":0,"q":1,"i":"2118"},{"d":"iPhone 14 Plus","m":"512GB","c":"Red","p":"Unlocked","g":"B","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"5889"},{"d":"iPhone 14 Pro","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"8809"},{"d":"iPhone 14 Pro","m":"256GB","c":"Black","p":"Unlocked","g":"C","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"3912"},{"d":"iPhone 14 Pro","m":"256GB","c":"Black","p":"Unlocked","g":"C","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"6018"},{"d":"iPhone 14 Pro","m":"512GB","c":"Black","p":"Unlocked","g":"B-","b":85,"k":"Phone","gt":0,"s":0,"q":1,"i":"0421"},{"d":"iPhone 14 Pro Max","m":"128GB","c":"Purple","p":"Unlocked","g":"A-","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"2636"},{"d":"iPhone 14 Pro Max","m":"128GB","c":"Gold","p":"Unlocked","g":"A-","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"4331"},{"d":"iPhone 14 Pro Max","m":"128GB","c":"Black","p":"Unlocked","g":"B","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"1802"},{"d":"iPhone 14 Pro Max","m":"128GB","c":"Purple","p":"Unlocked","g":"B-","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"4604"},{"d":"iPhone 14 Pro Max","m":"256GB","c":"White","p":"Unlocked","g":"A","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"3136"},{"d":"iPhone 14 Pro Max","m":"256GB","c":"Purple","p":"Unlocked","g":"B","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"1058"},{"d":"iPhone 14 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"7216"},{"d":"iPhone 14 Pro Max","m":"256GB","c":"White","p":"Unlocked","g":"A-","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"8381"},{"d":"iPhone 15","m":"128GB","c":"Pink","p":"Unlocked","g":"A","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"6653"},{"d":"iPhone 15","m":"128GB","c":"Blue","p":"Unlocked","g":"A","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"8503"},{"d":"iPhone 15","m":"256GB","c":"Yellow","p":"Unlocked","g":"A","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"4095"},{"d":"iPhone 15","m":"256GB","c":"Yellow","p":"Unlocked","g":"A","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"3734"},{"d":"iPhone 15 Plus","m":"128GB","c":"Black","p":"Unlocked","g":"B-","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"6088"},{"d":"iPhone 15 Plus","m":"128GB","c":"Black","p":"Unlocked","g":"B-","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"0137"},{"d":"iPhone 15 Plus","m":"256GB","c":"Green","p":"Unlocked","g":"B-","b":85,"k":"Phone","gt":0,"s":0,"q":1,"i":"4355"},{"d":"iPhone 15 Pro","m":"128GB","c":"Blue","p":"Unlocked","g":"B-","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"4357"},{"d":"iPhone 15 Pro","m":"128GB","c":"Blue","p":"Unlocked","g":"C","b":89,"k":"Phone","gt":1,"s":0,"q":1,"i":"4479"},{"d":"iPhone 15 Pro","m":"256GB","c":"White","p":"Unlocked","g":"B","b":85,"k":"Phone","gt":0,"s":1,"q":1,"i":"1469"},{"d":"iPhone 15 Pro","m":"256GB","c":"Black","p":"Unlocked","g":"C","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"6301"},{"d":"iPhone 15 Pro","m":"512GB","c":"Natural","p":"Unlocked","g":"A","b":84,"k":"Phone","gt":0,"s":1,"q":1,"i":"5791"},{"d":"iPhone 15 Pro","m":"512GB","c":"Natural","p":"Unlocked","g":"A","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"7791"},{"d":"iPhone 15 Pro","m":"512GB","c":"White","p":"Unlocked","g":"A","b":89,"k":"Phone","gt":0,"s":0,"q":1,"i":"6677"},{"d":"iPhone 15 Pro","m":"512GB","c":"White","p":"Unlocked","g":"A-","b":81,"k":"Phone","gt":0,"s":0,"q":1,"i":"8814"},{"d":"iPhone 15 Pro","m":"1TB","c":"Natural","p":"Unlocked","g":"A-","b":86,"k":"Phone","gt":1,"s":0,"q":1,"i":"6732"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"White","p":"Unlocked","g":"A","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"2968"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Black","p":"Unlocked","g":"A","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"9312"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Black","p":"Unlocked","g":"A","b":85,"k":"Phone","gt":0,"s":0,"q":1,"i":"0470"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Natural","p":"Unlocked","g":"A","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"7664"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Blue","p":"Unlocked","g":"A","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"9207"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Black","p":"Unlocked","g":"A-","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"5676"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Blue","p":"Unlocked","g":"B","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"5213"},{"d":"iPhone 16","m":"128GB","c":"Black","p":"Unlocked","g":"A-","b":93,"k":"Phone","gt":0,"s":0,"q":1,"i":"1160"},{"d":"iPhone 16","m":"128GB","c":"Black","p":"Unlocked","g":"C","b":94,"k":"Phone","gt":0,"s":0,"q":1,"i":"1681"},{"d":"iPhone 16 Plus","m":"128GB","c":"Blue","p":"Unlocked","g":"A-","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"1311"},{"d":"iPhone 16 Plus","m":"128GB","c":"Black","p":"Unlocked","g":"A-","b":93,"k":"Phone","gt":0,"s":0,"q":1,"i":"6821"},{"d":"iPhone 16 Plus","m":"128GB","c":"Blue","p":"Unlocked","g":"A-","b":98,"k":"Phone","gt":0,"s":0,"q":1,"i":"7964"},{"d":"iPhone 16 Pro","m":"1TB","c":"Desert","p":"Unlocked","g":"A","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"2659"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Desert","p":"Unlocked","g":"A","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"7168"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"B","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"2246"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Desert","p":"Unlocked","g":"A-","b":92,"k":"Phone","gt":0,"s":0,"q":1,"i":"9231"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":94,"k":"Phone","gt":0,"s":0,"q":1,"i":"4845"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":93,"k":"Phone","gt":0,"s":0,"q":1,"i":"4916"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"A-","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"3146"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"B-","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"5967"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"C","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"4233"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"B-","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"6469"},{"d":"iPhone 16 Pro Max","m":"512GB","c":"Black","p":"Unlocked","g":"B-","b":90,"k":"Phone","gt":1,"s":0,"q":1,"i":"5855"},{"d":"iPhone 16 Pro Max","m":"512GB","c":"Desert","p":"Unlocked","g":"C","b":93,"k":"Phone","gt":0,"s":0,"q":1,"i":"8895"},{"d":"iPhone 16e","m":"128GB","c":"Black","p":"Unlocked","g":"A-","b":92,"k":"Phone","gt":0,"s":0,"q":1,"i":"1726"},{"d":"iPhone 17 Pro","m":"256GB","c":"Orange","p":"Unlocked","g":"New Open","b":null,"k":"Phone","gt":1,"s":0,"q":1,"i":"3269"},{"d":"iPhone 17 Pro Max","m":"1TB","c":"Orange","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":1,"s":0,"q":1,"i":"1872"},{"d":"iPhone 17 Pro Max","m":"2TB","c":"Orange","p":"Unlocked","g":"A","b":99,"k":"Phone","gt":0,"s":0,"q":1,"i":"1054"},{"d":"iPhone SE(2nd Gen.)","m":"64GB","c":"Black","p":"Unlocked","g":"","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"0431"},{"d":"iPhone XR","m":"64GB","c":"Black","p":"Unlocked","g":"B/S","b":79,"k":"Phone","gt":0,"s":0,"q":1,"i":"0307"},{"d":"Samsung Z Flip 3","m":"128GB","c":"Black","p":"Unlocked","g":"C","b":null,"k":"Phone","gt":1,"s":0,"q":1,"i":""},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":100,"k":"Phone","gt":0,"s":1,"q":1,"i":"7386"},{"d":"iPhone 13 Pro Max","m":"128GB","c":"Blue","p":"Unlocked","g":"B","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"3552"},{"d":"iPhone 18 Pro Max","m":"1TB","c":"Black","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"6235"},{"d":"iPhone 14 Pro Max","m":"128GB","c":"Purple","p":"Unlocked","g":"A-","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"4709"},{"d":"iPhone 14 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"4875"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"1142"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"2974"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Blue","p":"Unlocked","g":"A-","b":81,"k":"Phone","gt":0,"s":0,"q":1,"i":"0027"},{"d":"iPhone 18 Pro Max","m":"1TB","c":"Black","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"9267"},{"d":"iPhone 18 Pro Max","m":"2TB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"0444"},{"d":"iPad Pro (11\", 3rd Gen.)","m":"128GB","c":"Space Gray","p":"Wifi Only","g":"B","b":100,"k":"Tablet","gt":0,"s":0,"q":1,"i":"6795"},{"d":"iPad (A16)","m":"128GB","c":"Blue","p":"Unlocked","g":"A","b":100,"k":"Tablet","gt":0,"s":0,"q":1,"i":"6915"},{"d":"iPad (A16)","m":"128GB","c":"Blue","p":"Wifi Only","g":"A-","b":100,"k":"Tablet","gt":0,"s":0,"q":1,"i":"6XMM"},{"d":"iPhone 15 Pro","m":"256GB","c":"Blue","p":"Unlocked","g":"B","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"0269"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"A","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"7214"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":81,"k":"Phone","gt":0,"s":0,"q":1,"i":"6831"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"C","b":69,"k":"Phone","gt":0,"s":0,"q":1,"i":"5368"},{"d":"iPhone 16 Pro","m":"256GB","c":"Desert","p":"Unlocked","g":"A","b":92,"k":"Phone","gt":0,"s":0,"q":1,"i":"0314"},{"d":"iPhone 16 Pro","m":"256GB","c":"Black","p":"Unlocked","g":"C","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"0814"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A","b":94,"k":"Phone","gt":0,"s":0,"q":1,"i":"4974"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"5402"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Desert","p":"Unlocked","g":"A-","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"5351"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"B-","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"9660"},{"d":"iPhone 17","m":"256GB","c":"Black","p":"Unlocked","g":"D","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"2918"},{"d":"iPad Pro (11\", 3rd Gen.)","m":"128GB","c":"Space Gray","p":"Unlocked","g":"A-","b":100,"k":"Tablet","gt":0,"s":0,"q":1,"i":"4230"},{"d":"iPhone 16","m":"128GB","c":"Blue","p":"Unlocked","g":"B-","b":92,"k":"Phone","gt":0,"s":0,"q":1,"i":"0131"},{"d":"iPhone 16","m":"128GB","c":"Black","p":"Unlocked","g":"B","b":89,"k":"Phone","gt":0,"s":0,"q":1,"i":"4440"},{"d":"iPhone 16e","m":"128GB","c":"Black","p":"Unlocked","g":"A-","b":93,"k":"Phone","gt":0,"s":0,"q":1,"i":"0175"},{"d":"iPhone 18 Pro Max","m":"1TB","c":"Black","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"8739"},{"d":"Samsung S26 Ultra","m":"256GB","c":"Purple","p":"Unlocked","g":"A","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"2057"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"B","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"3876"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":81,"k":"Phone","gt":0,"s":0,"q":1,"i":"6242"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"B-","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"2414"},{"d":"iPhone 16 Plus","m":"128GB","c":"Pink","p":"Unlocked","g":"A","b":93,"k":"Phone","gt":0,"s":0,"q":1,"i":"0731"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Desert","p":"Unlocked","g":"A","b":92,"k":"Phone","gt":0,"s":0,"q":1,"i":"0044"},{"d":"iPhone 16 Pro","m":"256GB","c":"Black","p":"Unlocked","g":"A","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"8283"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"B-","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"3908"},{"d":"iPhone 13","m":"128GB","c":"Blue","p":"Unlocked","g":"A-","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"5326"},{"d":"iPhone 14 Pro","m":"256GB","c":"Gold","p":"Unlocked","g":"B","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"1011"},{"d":"iPhone 14 Pro Max","m":"128GB","c":"Purple","p":"Unlocked","g":"B","b":77,"k":"Phone","gt":0,"s":0,"q":1,"i":"1072"},{"d":"iPhone 14 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"7672"},{"d":"iPhone 14 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"3473"},{"d":"iPhone 14 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"C","b":85,"k":"Phone","gt":0,"s":0,"q":1,"i":"7585"},{"d":"iPhone 15","m":"128GB","c":"Black","p":"Unlocked","g":"A-","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"0087"},{"d":"iPhone 15","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"6968"},{"d":"iPhone 15 Plus","m":"128GB","c":"Pink","p":"Unlocked","g":"A","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"7610"},{"d":"iPhone 15 Plus","m":"128GB","c":"Blue","p":"Unlocked","g":"A-","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"6836"},{"d":"iPhone 15 Pro","m":"128GB","c":"Natural","p":"Unlocked","g":"A","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"9772"},{"d":"iPhone 15 Pro","m":"128GB","c":"Black","p":"Unlocked","g":"A","b":81,"k":"Phone","gt":0,"s":0,"q":1,"i":"1942"},{"d":"iPhone 15 Pro","m":"128GB","c":"Blue","p":"Unlocked","g":"B","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"3242"},{"d":"iPhone 15 Pro","m":"128GB","c":"Blue","p":"Unlocked","g":"C","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"4240"},{"d":"iPhone 15 Pro","m":"256GB","c":"White","p":"Unlocked","g":"A","b":85,"k":"Phone","gt":0,"s":0,"q":1,"i":"2659"},{"d":"iPhone 15 Pro","m":"256GB","c":"Blue","p":"Unlocked","g":"A","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"8100"},{"d":"iPhone 15 Pro","m":"256GB","c":"Blue","p":"Unlocked","g":"A-","b":80,"k":"Phone","gt":0,"s":0,"q":1,"i":"4081"},{"d":"iPhone 15 Pro","m":"256GB","c":"Natural","p":"Unlocked","g":"B-","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"8684"},{"d":"iPhone 15 Pro","m":"512GB","c":"Black","p":"Unlocked","g":"B","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"0371"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"A","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"6914"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"White","p":"Unlocked","g":"A","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"1524"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"0423"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"A","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"0192"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"A","b":85,"k":"Phone","gt":0,"s":0,"q":1,"i":"4213"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"A-","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"9592"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"6082"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"White","p":"Unlocked","g":"A-","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"7029"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"7614"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":82,"k":"Phone","gt":0,"s":0,"q":1,"i":"6591"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"A-","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"1553"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"A-","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"3970"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Natural","p":"Unlocked","g":"B","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"9106"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":81,"k":"Phone","gt":0,"s":0,"q":1,"i":"7564"},{"d":"iPhone 15 Pro Max","m":"256GB","c":"White","p":"Unlocked","g":"C","b":83,"k":"Phone","gt":0,"s":0,"q":1,"i":"1875"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"White","p":"Unlocked","g":"A","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"0693"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Natural","p":"Unlocked","g":"A","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"4538"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Natural","p":"Unlocked","g":"A","b":89,"k":"Phone","gt":0,"s":0,"q":1,"i":"0229"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Natural","p":"Unlocked","g":"A-","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"8046"},{"d":"iPhone 15 Pro Max","m":"512GB","c":"Blue","p":"Unlocked","g":"B","b":84,"k":"Phone","gt":0,"s":0,"q":1,"i":"7650"},{"d":"iPhone 15 Pro Max","m":"1TB","c":"Black","p":"Unlocked","g":"C","b":88,"k":"Phone","gt":0,"s":0,"q":1,"i":"8742"},{"d":"iPhone 16","m":"128GB","c":"Black","p":"Unlocked","g":"New Sealed","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"4208"},{"d":"iPhone 16","m":"128GB","c":"Black","p":"Unlocked","g":"A","b":100,"k":"Phone","gt":0,"s":0,"q":1,"i":"4128"},{"d":"iPhone 16","m":"128GB","c":"Blue","p":"Unlocked","g":"A-","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"1008"},{"d":"iPhone 16","m":"128GB","c":"Blue","p":"Unlocked","g":"B-","b":87,"k":"Phone","gt":0,"s":0,"q":1,"i":"9984"},{"d":"iPhone 16","m":"128GB","c":"Blue","p":"Unlocked","g":"B-","b":92,"k":"Phone","gt":0,"s":0,"q":1,"i":"8367"},{"d":"iPhone 16 Plus","m":"128GB","c":"Pink","p":"Unlocked","g":"B","b":96,"k":"Phone","gt":0,"s":0,"q":1,"i":"1941"},{"d":"iPhone 16 Plus","m":"256GB","c":"Blue","p":"Unlocked","g":"A","b":95,"k":"Phone","gt":0,"s":0,"q":1,"i":"3901"},{"d":"iPhone 16 Pro","m":"128GB","c":"White","p":"Unlocked","g":"B","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"2434"},{"d":"iPhone 16 Pro","m":"256GB","c":"Desert","p":"Unlocked","g":"A","b":90,"k":"Phone","gt":0,"s":0,"q":1,"i":"0347"},{"d":"iPhone 16 Pro","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":90,"k":"Phone","gt":0,"s":1,"q":1,"i":"8783"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Desert","p":"Unlocked","g":"A","b":90,"k":"Phone","gt":0,"s":1,"q":1,"i":"3368"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Desert","p":"Unlocked","g":"A","b":86,"k":"Phone","gt":0,"s":0,"q":1,"i":"4315"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"B","b":97,"k":"Phone","gt":0,"s":0,"q":1,"i":"6047"},{"d":"iPhone 17e","m":"256GB","c":"Pink","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"5931"},{"d":"iPhone 17","m":"256GB","c":"Blue","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"2169"},{"d":"iPhone 17","m":"256GB","c":"White","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"8489"},{"d":"iPhone 17","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":97,"k":"Phone","gt":0,"s":0,"q":1,"i":"1630"},{"d":"iPhone 17","m":"256GB","c":"Purple","p":"Unlocked","g":"B-","b":89,"k":"Phone","gt":0,"s":0,"q":1,"i":"1074"},{"d":"iPhone 17 Pro","m":"256GB","c":"Orange","p":"Unlocked","g":"B","b":92,"k":"Phone","gt":0,"s":0,"q":1,"i":"2698"},{"d":"iPhone 17 Pro Max","m":"256GB","c":"Orange","p":"Unlocked","g":"A-","b":93,"k":"Phone","gt":0,"s":0,"q":1,"i":"3863"},{"d":"iPhone 17 Pro Max","m":"512GB","c":"Silver","p":"Unlocked","g":"A-","b":95,"k":"Phone","gt":0,"s":0,"q":1,"i":"8474"},{"d":"iPhone 17 Pro Max","m":"512GB","c":"Blue","p":"Unlocked","g":"B","b":98,"k":"Phone","gt":0,"s":0,"q":1,"i":"9152"},{"d":"iPhone 17 Pro Max","m":"512GB","c":"Orange","p":"Unlocked","g":"B-","b":91,"k":"Phone","gt":0,"s":0,"q":1,"i":"4467"},{"d":"iPhone 18 Pro","m":"256GB","c":"Glacier","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"8047"},{"d":"iPhone 18 Pro","m":"256GB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"1958"},{"d":"iPhone 18 Pro","m":"256GB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"1654"},{"d":"iPhone 18 Pro","m":"256GB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"6423"},{"d":"iPhone 18 Pro","m":"256GB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"4698"},{"d":"iPhone 18 Pro","m":"512GB","c":"Black","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"6947"},{"d":"iPhone 18 Pro","m":"512GB","c":"Black","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"7198"},{"d":"iPhone 18 Pro","m":"512GB","c":"Black","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"0779"},{"d":"iPhone 18 Pro Max","m":"256GB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"4728"},{"d":"iPhone 18 Pro Max","m":"512GB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"3268"},{"d":"iPhone 18 Pro Max","m":"512GB","c":"Glacier","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"6820"},{"d":"iPhone 18 Pro Max","m":"1TB","c":"Glacier","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"5058"},{"d":"iPhone 18 Pro Max","m":"1TB","c":"Glacier","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"0742"},{"d":"iPhone 18 Pro Max","m":"1TB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"2731"},{"d":"iPhone 18 Pro Max","m":"1TB","c":"Glacier","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"1877"},{"d":"iPhone Duo","m":"256GB","c":"Black","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"1150"},{"d":"iPhone Duo","m":"256GB","c":"White","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"5945"},{"d":"iPhone Duo","m":"256GB","c":"White","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"3082"},{"d":"iPhone Duo","m":"256GB","c":"Black","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"2789"},{"d":"iPhone Duo","m":"512GB","c":"Black","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"6839"},{"d":"iPhone Duo","m":"512GB","c":"Black","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"9726"},{"d":"Samsung S23 Ultra","m":"256GB","c":"Green","p":"Unlocked","g":"A-","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"7538"},{"d":"Samsung S25 Ultra","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"5054"},{"d":"Samsung S26 Ultra","m":"256GB","c":"Black","p":"Unlocked","g":"A-","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"3143"},{"d":"15.0","m":"128GB","c":"Blue","p":"Unlocked","g":"C","b":81,"k":"Other","gt":0,"s":0,"q":1,"i":"0359"},{"d":"iPhone 17e","m":"256GB","c":"Black","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"2027"},{"d":"iPhone 17e","m":"256GB","c":"Black","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"5223"},{"d":"iPhone 17 Pro Max","m":"256GB","c":"Orange","p":"Unlocked","g":"B","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"1030"},{"d":"iPhone 17 Pro Max","m":"256GB","c":"Blue","p":"Unlocked","g":"B","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"3332"},{"d":"iPhone 18 Pro Max","m":"256GB","c":"Burgundy","p":"Unlocked","g":"B","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"5858"},{"d":"iPhone 18 Pro Max","m":"256GB","c":"Black","p":"Unlocked","g":"New Open","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"8308"},{"d":"iPhone 18 Pro Max","m":"1TB","c":"Burgundy","p":"Unlocked","g":"New Open","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"0054"},{"d":"iPhone Duo","m":"256GB","c":"Black","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"3243"},{"d":"iPhone 14","m":"128GB","c":"Blue","p":"TMO","g":"A-","b":71,"k":"Phone","gt":0,"s":0,"q":1,"i":"3155"},{"d":"iPhone 15 Pro","m":"256GB","c":"Natural","p":"TMO","g":"A","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"5583"},{"d":"iPhone 16","m":"128GB","c":"White","p":"TMO","g":"A","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"0570"},{"d":"iPhone 16","m":"128GB","c":"Black","p":"TMO","g":"B","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"5390"},{"d":"iPhone 16 Pro","m":"256GB","c":"Black","p":"TMO","g":"A","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"7228"},{"d":"iPhone 16 Pro","m":"256GB","c":"Desert","p":"TMO","g":"A","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"1231"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Black","p":"TMO","g":"A","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"9131"},{"d":"iPhone 16 Pro Max","m":"256GB","c":"Desert","p":"TMO","g":"A","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"7635"},{"d":"iPhone 17 Pro","m":"256GB","c":"Orange","p":"TMO","g":"B","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"8650"},{"d":"iPhone 17 Pro Max","m":"256GB","c":"Orange","p":"TMO","g":"C","b":null,"k":"Phone","gt":0,"s":0,"q":1,"i":"9920"},{"d":"iPhone 17 Pro Max","m":"256GB","c":"Orange","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"0622"},{"d":"iPhone 17","m":"256GB","c":"Black","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"6655"},{"d":"iPhone 17","m":"256GB","c":"Purple","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"2701"},{"d":"iPhone 18 Pro","m":"256GB","c":"Burgundy","p":"Unlocked","g":"New Sealed","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"8198"},{"d":"iPhone 18 Pro","m":"256GB","c":"Burgundy","p":"Unlocked","g":"HSO","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"6112"},{"d":"iPhone 18 Pro Max","m":"256GB","c":"Burgundy","p":"Unlocked","g":"New Open","b":null,"k":"Phone","gt":2,"s":0,"q":1,"i":"0382"}],"pv":"2026-12-16T17:47"}</script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById('stock-data').textContent);
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const co = DATA.company || {};
+  const ORDER = ['iphone duo','iphone 18 pro max','iphone 18 pro','iphone 18','iphone 17 pro max','iphone 17 pro','iphone 17 air','iphone air','iphone 17e','iphone 17','iphone 16 pro max','iphone 16 pro','iphone 16 plus','iphone 16e','iphone 16','iphone 15 pro max','iphone 15 pro','iphone 15 plus','iphone 15','iphone 14 pro max','iphone 14 pro','iphone 14 plus','iphone 14','iphone 13 pro max','iphone 13 pro','iphone 13 mini','iphone 13','iphone 12 pro max','iphone 12 pro','iphone 12','iphone 11','iphone se','iphone x','samsung','pixel','ipad pro','ipad air','ipad mini','ipad','macbook','watch'];
+  const MEM = ['32GB','64GB','128GB','256GB','512GB','1TB','2TB'];
+  const GR = ['New Sealed','New Open','HSO','A','A-','A/B','A/S','B','B-','B/S','C','D',''];
+  const fixName = n => String(n || '').trim().replace(/\s+/g, ' ').replace(/^S(\d\d)\b/, 'Samsung Galaxy S$1').replace(/^Samsung S(\d)/, 'Samsung Galaxy S$1').replace(/^Samsung Z/, 'Samsung Galaxy Z').replace(/^Macbook/i, 'MacBook').replace(/^Airpods/i, 'AirPods').replace(/^iPad A16/, 'iPad (A16)').replace(/\(\s*/g, '(').replace(/([a-z])\(/g, '$1 (').replace(/Watch SE3/, 'Watch SE 3');
+  const fixCar = p => { p = String(p || '').trim(); if (/^at&?t$/i.test(p)) return 'AT&T'; if (/^tmo$/i.test(p)) return 'T-Mobile'; if (/^wifi/i.test(p)) return 'Wi-Fi only'; return p; };
+  const rank = n => { n = n.toLowerCase(); const i = ORDER.findIndex(o => n.includes(o)); return i < 0 ? ORDER.length : i; };
+  const typeOf = d => { const l = d.toLowerCase(); if (/airpod|beats|headphone|speaker/.test(l)) return 'More'; if (/switch|ps5|playstation|xbox/.test(l)) return 'More'; if (/macbook|laptop/.test(l)) return 'Laptops'; if (/watch/.test(l)) return 'Watches'; if (/ipad|pencil|tab\b/.test(l)) return 'Tablets'; if (/iphone|samsung|galaxy|pixel/.test(l)) return 'Phones'; return 'More'; };
+  const gGroup = g => /new|hso/i.test(g) ? 'New' : /^A/i.test(g) ? 'A' : /^B/i.test(g) ? 'B' : g ? 'C' : '';
+  const gClass = g => /sealed/i.test(g) ? 'sealed' : /new|hso/i.test(g) ? 'open' : /^A/i.test(g) ? 'a' : /^B/i.test(g) ? 'b' : g ? 'c' : 'u';
+  const gLabel = g => !g ? 'Ungraded' : /new|hso/i.test(g) ? g : 'Grade ' + g;
+  const gRank = g => { const i = GR.indexOf(g); return i < 0 ? GR.length : i; };
+  const COLORS = [['burgundy','#7a1f3a'],['orange','#e07a3a'],['desert','#c9a98a'],['natural','#b9b2a5'],['gold','#e3c99b'],['starlight','#efe6d6'],['yellow','#f1d761'],['pink','#f2b8c6'],['lavender','#b9a8e0'],['purple','#9b86cf'],['ultramarine','#4a5fd0'],['glacier','#bcd6e6'],['blue','#3f6fb5'],['teal','#4b9a9a'],['green','#5c8a6a'],['red','#c8323c'],['white','#f4f4f4'],['silver','#dcdde0'],['pearl','#f1efe9'],['gray','#6a6d73'],['graphite','#55575c'],['midnight','#23262d'],['black','#22242a'],['sky','#a9cfee']];
+  const money = n => '$' + Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const dot = c => { const l = (c || '').toLowerCase(); const m = COLORS.find(x => l.includes(x[0])); return m ? `<span class="dot" style="background:${m[1]}"></span>` : ''; };
+
+  /* account: prices come from the order service, only for approved buyers */
+  const API = 'https://orders.xkdistributions.com';
+  const TOK = 'xk-buyer-token-v1';
+  let me = null, PR = null; // PR: price per unit, same order as DATA.units
+  const OPEN = (DATA.units || []).some(u => u.pr != null); // a private copy that carries its own prices
+  const priced = () => !!PR || OPEN;
+
+  /* one row per kind of unit: identical units are merged and counted (units at different prices stay apart) */
+  let map = new Map(), ALL = [];
+  let HELD = {}; const sigOf = x => [x.d, x.m, x.c, x.p, x.g, x.b == null ? '' : x.b, x.gt || 0, x.i || ''].join('|').toLowerCase();
+  const byModel = (a, b) => rank(a.d) - rank(b.d) || a.d.localeCompare(b.d) || (MEM.indexOf(a.m) - MEM.indexOf(b.m)) || gRank(a.g) - gRank(b.g) || (b.b || 0) - (a.b || 0) || a.c.localeCompare(b.c);
+  function build() {
+    const seen = new Map();
+    (DATA.units || []).forEach((u, ix) => {
+      const d = fixName(u.d), p = fixCar(u.p), g = String(u.g || '').trim(), c = String(u.c || '').trim(), m = String(u.m || '').trim();
+      const raw = PR ? PR[ix] : u.pr;
+      const pr = raw == null || !(+raw > 0) ? null : +raw;
+      const base = [d, m, c, p, g, u.b == null ? '' : u.b, u.gt || 0, u.s || 0, u.i || ''].join('|').toLowerCase();
+      if (!seen.has(base)) seen.set(base, []);
+      seen.get(base).push({ u, d, p, g, c, m, pr });
+    });
+    map = new Map();
+    for (const [base, list] of seen) {
+      const split = new Set(list.map(x => x.pr)).size > 1;
+      for (const x of list) {
+        const id = split ? base + '|' + (x.pr == null ? '' : x.pr) : base;
+        if (!map.has(id)) map.set(id, { id, d: x.d, m: x.m, c: x.c, p: x.p, g: x.g, b: x.u.b == null ? null : +x.u.b, gt: x.u.gt || 0, s: x.u.s || 0, pr: x.pr, i: String(x.u.i || ''), qty: 0, type: typeOf(x.d) });
+        map.get(id).qty += x.u.q || 1;
+      }
+    }
+    for (const g of map.values()) { const hn = HELD[sigOf(g)] || 0; g.stock = g.qty; if (hn) g.qty = Math.max(0, g.qty - hn); } // units in another buyer's open order
+    ALL = [...map.values()].sort(byModel);
+  }
+  build();
+
+  /* header */
+  const units = ALL.reduce((s, g) => s + g.qty, 0);
+  $('#s-units').textContent = units.toLocaleString();
+  $('#s-models').textContent = new Set(ALL.map(g => g.d.toLowerCase())).size;
+  if (DATA.updated) { const d = new Date(DATA.updated); $('#s-upd').textContent = isNaN(d) ? DATA.updated : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  $('#c-phone').textContent = co.phone || ''; $('#c-email').textContent = co.email || '';
+  let wa = String(co.phone || '').replace(/\D/g, ''); if (wa.length === 10) wa = '1' + wa;
+  const waUrl = t => 'https://wa.me/' + wa + (t ? '?text=' + encodeURIComponent(t) : '');
+  $('#wa-top').href = waUrl('');
+
+  /* state */
+  const state = { type: 'All', model: '', q: '', grade: '', carrier: '', sort: 'model', limit: 150 };
+  const KEY = 'xk-request-list-v1';
+  let cart = {};
+  const loadCart = s => { cart = {}; for (const k in s) { const g = map.get(k); if (g && s[k] > 0) cart[k] = Math.min(g.qty, s[k] | 0); } };
+  try { loadCart(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
+
+  const types = ['All', ...['Phones', 'Tablets', 'Laptops', 'Watches', 'More'].filter(t => ALL.some(g => g.type === t))];
+  $('#tabs').innerHTML = `<button class="tab menu" type="button" id="menu-btn" aria-expanded="false" aria-controls="mega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>All</button>` + types.slice(1).map(t => `<button class="tab" type="button" data-t="${t}" aria-pressed="false">${t}</button>`).join('');
+  const carriers = [...new Set(ALL.map(g => g.p).filter(Boolean))].sort((a, b) => (a === 'Unlocked' ? -1 : b === 'Unlocked' ? 1 : a.localeCompare(b)));
+  $('#carrier').insertAdjacentHTML('beforeend', carriers.map(c => `<option>${esc(c)}</option>`).join(''));
+
+  const short = d => d.replace(/^iPhone /, '').replace(/^Samsung Galaxy /, 'Galaxy ').replace(/^Apple Watch /, 'Watch ');
+  const family = d => /^iphone/i.test(d) ? 'iPhone' : /samsung|galaxy/i.test(d) ? 'Samsung' : /pixel/i.test(d) ? 'Google' : /ipad/i.test(d) ? 'iPad' : /macbook/i.test(d) ? 'MacBook' : /watch/i.test(d) ? 'Watch' : 'More';
+  const FAMS = ['iPhone', 'Samsung', 'Google', 'iPad', 'MacBook', 'Watch', 'More'];
+  const TYPE_SAMPLE = { Phones: 'iPhone 17 Pro', Tablets: 'iPad', Laptops: 'MacBook', Watches: 'Apple Watch', More: 'Other' };
+  function drawModels() {
+    if (state.model && !ALL.some(g => g.d === state.model)) state.model = '';
+    const seen = new Map(); for (const g of ALL) seen.set(g.d, (seen.get(g.d) || 0) + g.qty);
+    const total = ALL.reduce((s, g) => s + g.qty, 0);
+    $('#models').innerHTML = FAMS.map(f => { const list = [...seen].filter(([d]) => family(d) === f); return list.length ? `<div class="mgroup"><h3>${f}</h3>${list.map(([d, n]) => `<button class="model" type="button" data-m="${esc(d)}" aria-pressed="${state.model === d}">${esc(f === 'iPhone' ? d : short(d))}<i>${n}</i></button>`).join('')}</div>` : ''; }).join('');
+    $('#feat').innerHTML = `<button class="fcard" type="button" data-ft="All"><span><b>Everything</b><small>${total} units in stock</small></span></button>` + types.slice(1).map(t => { const n = ALL.filter(g => g.type === t).reduce((s, g) => s + g.qty, 0); return `<button class="fcard" type="button" data-ft="${t}"><span><b>${t}</b><small>${n} in stock</small></span>${art({ d: TYPE_SAMPLE[t], type: t, c: t === 'Phones' ? 'natural' : 'silver' })}</button>`; }).join('');
+    document.querySelectorAll('.tab[data-t]').forEach(t => t.setAttribute('aria-pressed', t.dataset.t === state.type && !state.model));
+    $('#inv-h').textContent = state.model || (state.type === 'All' ? 'In stock' : state.type);
+    $('#picked').hidden = !state.model && state.type === 'All'; $('#picked').textContent = 'Show everything';
+  }
+
+  const tint = c => { const l = (c || '').toLowerCase(); const m = COLORS.find(x => l.includes(x[0])); return m ? m[1] : '#9aa3af'; };
+  function art(g) {
+    const f = tint(g.c), cam = '#1c1f24', n = String(g.d || '').toLowerCase();
+    const L = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${cam}"/><circle cx="${x}" cy="${y}" r="${(r * .45).toFixed(1)}" fill="#3a4250"/>`;
+    const flash = (x, y) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#ffffff8c"/>`;
+    const bump = (x, y, w, h, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#0000001f"/>`;
+    const phone = inner => `<svg viewBox="0 0 60 120" aria-hidden="true"><rect x="2" y="2" width="56" height="116" rx="11" fill="${f}"/><rect x="2.5" y="2.5" width="55" height="115" rx="10.5" fill="none" stroke="#00000024"/>${inner}</svg>`;
+    if (g.type === 'Laptops') return `<svg viewBox="0 0 150 100" aria-hidden="true"><rect x="22" y="10" width="106" height="68" rx="6" fill="${f}"/><rect x="27" y="15" width="96" height="58" rx="3" fill="#2a303a"/><path d="M8 80h134l-6 9a4 4 0 0 1-3 2H17a4 4 0 0 1-3-2z" fill="${f}"/><rect x="62" y="80" width="26" height="3" rx="1.5" fill="#00000030"/></svg>`;
+    if (g.type === 'Watches') return `<svg viewBox="0 0 80 120" aria-hidden="true"><rect x="24" y="2" width="32" height="30" rx="8" fill="${f}" opacity=".75"/><rect x="24" y="88" width="32" height="30" rx="8" fill="${f}" opacity=".75"/><rect x="12" y="26" width="56" height="68" rx="17" fill="${f}"/><rect x="18" y="32" width="44" height="56" rx="12" fill="#2a303a"/><rect x="68" y="46" width="5" height="14" rx="2.5" fill="${f}"/></svg>`;
+    if (g.type === 'Tablets') return `<svg viewBox="0 0 90 120" aria-hidden="true"><rect x="3" y="3" width="84" height="114" rx="10" fill="${f}"/><rect x="3.5" y="3.5" width="83" height="113" rx="9.5" fill="none" stroke="#00000024"/>${/pro/.test(n) ? bump(9, 9, 24, 24, 7) + L(17, 17, 4.6) + L(26, 26, 3.6) + flash(26, 16) : L(15, 15, 4.6)}</svg>`;
+    if (/switch/.test(n)) return `<svg viewBox="0 0 150 80" aria-hidden="true"><rect x="30" y="8" width="90" height="64" rx="5" fill="#2a303a"/><rect x="36" y="13" width="78" height="54" rx="2" fill="#3b4250"/><rect x="6" y="8" width="26" height="64" rx="12" fill="${f}"/><rect x="118" y="8" width="26" height="64" rx="12" fill="#e0352b"/><circle cx="19" cy="26" r="5" fill="#00000040"/><circle cx="131" cy="50" r="5" fill="#00000040"/></svg>`;
+    if (/beats|airpods max|headphone/.test(n)) return `<svg viewBox="0 0 110 110" aria-hidden="true"><path d="M20 62V50a35 35 0 0 1 70 0v12" fill="none" stroke="${f}" stroke-width="9" stroke-linecap="round"/><rect x="8" y="56" width="24" height="42" rx="11" fill="${f}"/><rect x="78" y="56" width="24" height="42" rx="11" fill="${f}"/><rect x="8.5" y="56.5" width="23" height="41" rx="10.5" fill="none" stroke="#00000024"/><rect x="78.5" y="56.5" width="23" height="41" rx="10.5" fill="none" stroke="#00000024"/></svg>`;
+    if (g.type !== 'Phones') return `<svg viewBox="0 0 110 100" aria-hidden="true"><path d="M55 8 98 28v44L55 92 12 72V28z" fill="${f}"/><path d="M55 8 98 28 55 48 12 28z" fill="#ffffff40"/><path d="M55 48v44" stroke="#00000030" stroke-width="2"/></svg>`;
+    if (/duo|fold/.test(n)) return `<svg viewBox="0 0 88 120" aria-hidden="true"><rect x="2" y="2" width="84" height="116" rx="10" fill="${f}"/><rect x="2.5" y="2.5" width="83" height="115" rx="9.5" fill="none" stroke="#00000024"/><path d="M44 2v116" stroke="#00000022" stroke-width="1.5"/><rect x="50" y="8" width="30" height="16" rx="8" fill="#0000001f"/>${L(58, 16, 5.2)}${L(72, 16, 5.2)}</svg>`;
+    if (/flip/.test(n)) return phone(`<path d="M2 60h56" stroke="#00000030" stroke-width="1.5"/><rect x="8" y="8" width="44" height="46" rx="6" fill="#2a303a"/>${L(16, 17, 4.6)}${L(16, 30, 4.6)}`);
+    if (/samsung|galaxy/.test(n)) return phone(L(14, 14, 5.4) + L(14, 28, 5.4) + L(14, 42, 5.4) + L(26, 21, 2.8) + L(26, 35, 2.8) + flash(26, 11));
+    if (/pixel/.test(n)) return phone(`<rect x="6" y="14" width="48" height="16" rx="8" fill="${cam}"/>` + L(18, 22, 4.6) + L(30, 22, 4.6) + flash(44, 22));
+    if (/air/.test(n)) return phone(bump(5, 6, 50, 20, 10) + L(15, 16, 5.6) + flash(46, 16));
+    if (/1[78] pro/.test(n)) return phone(bump(5, 6, 50, 31, 10) + L(14, 14, 5.2) + L(14, 28.5, 5.2) + L(27, 21.2, 5.2) + flash(46, 13) + `<circle cx="46" cy="29" r="2.2" fill="${cam}"/>`);
+    if (/1[1-6] pro/.test(n)) return phone(bump(6, 6, 31, 31, 9) + L(14.5, 14.5, 5.4) + L(14.5, 28.5, 5.4) + L(28, 21.5, 5.4) + flash(28.5, 10.5));
+    if (/\bse\b|\bxr\b|1[678]e\b/.test(n)) return phone(L(14, 14, 5.8) + flash(24.5, 14));
+    if (/iphone 1[678]\b/.test(n)) return phone(`<rect x="7" y="7" width="15" height="29" rx="7.5" fill="#0000001f"/>` + L(14.5, 14.5, 5.2) + L(14.5, 28.5, 5.2) + flash(27, 14.5));
+    if (/iphone 1[12]\b/.test(n)) return phone(bump(6, 6, 27, 27, 8) + L(14, 13.5, 5) + L(14, 25.5, 5) + flash(26, 13.5));
+    if (/iphone 1[345]\b/.test(n)) return phone(bump(6, 6, 28, 28, 8.5) + L(14, 14, 5.6) + L(26, 26, 5.6) + flash(26, 13));
+    if (/iphone x/.test(n)) return phone(`<rect x="7" y="7" width="15" height="29" rx="7.5" fill="${cam}"/>` + L(14.5, 14, 4.6) + L(14.5, 29, 4.6) + flash(14.5, 21.5));
+    return phone(L(14, 14, 5.8) + flash(24.5, 14));
+  }
+  const batt = g => g.b == null ? '<span class="bat na">—</span>' : `<span class="bat ${g.b >= 90 ? 'hi' : g.b < 80 ? 'lo' : ''}">${g.b}%</span>`;
+  const tags = g => (g.gt === 1 ? '<span class="tag gt">Unlock GT</span>' : g.gt === 2 ? '<span class="tag ngt">No GT</span>' : '') + (g.s ? '<span class="tag sim">Physical SIM</span>' : '');
+  const carHtml = g => g.p ? `<span class="car ${/unlocked|wi-fi/i.test(g.p) ? '' : 'locked'}">${esc(g.p)}</span>` : '<span class="car bat na">—</span>';
+  function rowHtml(g) {
+    const on = cart[g.id] > 0;
+    if (g.qty <= 0) return `<div class="unit gone" data-id="${esc(g.id)}">
+      <div class="pic">${art(g)}<span class="pill ${gClass(g.g)}">${esc(gLabel(g.g))}</span><span class="left">On hold</span></div>
+      <div class="name">${esc(g.d)}</div>
+      <div class="sub">${dot(g.c)}${esc([g.m, g.c].filter(Boolean).join(' · ') || '—')}</div>
+      <div class="spec">${g.p ? `<span class="car ${/unlocked|wi-fi/i.test(g.p) ? '' : 'locked'}">${esc(g.p)}</span>` : ''}${g.b == null ? '' : `<span class="bat">${g.b}% battery</span>`}</div>
+      ${g.i ? `<div class="spec"><span class="imei">IMEI ···${esc(g.i)}</span></div>` : ''}
+      <div class="buy"><div class="price ask">In another order</div><span class="add off">On hold</span></div></div>`;
+    return `<label class="unit${on ? ' on' : ''}" data-id="${esc(g.id)}"><input type="checkbox" ${on ? 'checked' : ''} aria-label="Add ${esc(g.d)} to your list">
+      <div class="pic">${art(g)}<span class="pill ${gClass(g.g)}">${esc(gLabel(g.g))}</span>${g.qty > 1 ? `<span class="left">${g.qty} left</span>` : ''}</div>
+      <div class="name">${esc(g.d)}</div>
+      <div class="sub">${dot(g.c)}${esc([g.m, g.c].filter(Boolean).join(' · ') || '—')}</div>
+      <div class="spec">${g.p ? `<span class="car ${/unlocked|wi-fi/i.test(g.p) ? '' : 'locked'}">${esc(g.p)}</span>` : ''}${g.b == null ? '' : `<span class="bat ${g.b >= 90 ? 'hi' : g.b < 80 ? 'lo' : ''}">${g.b}% battery</span>`}${tags(g)}</div>
+      ${g.i ? `<div class="spec"><span class="imei" title="Last 4 of the IMEI or serial">IMEI ···${esc(g.i)}</span></div>` : ''}
+      <div class="buy"><div class="price${!priced() ? ' lock' : g.pr == null ? ' ask' : ''}"${!priced() ? ' data-auth="in"' : ''}>${!priced() ? 'Sign in for price' : g.pr == null ? 'Ask for price' : money(g.pr)}</div><span class="add">Add</span></div></label>`;
+  }
+  function draw() {
+    const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let rows = ALL.filter(g => (state.type === 'All' || g.type === state.type) && (!state.model || g.d === state.model) && (!state.grade || gGroup(g.g) === state.grade) && (!state.carrier || g.p === state.carrier)
+      && words.every(w => [g.d, g.m, g.c, g.p, gLabel(g.g), g.i, g.gt === 1 ? 'gt' : '', g.b == null ? '' : g.b + '%'].join(' ').toLowerCase().includes(w)));
+    if (state.sort === 'grade') rows = [...rows].sort((a, b) => gRank(a.g) - gRank(b.g) || byModel(a, b));
+    if (state.sort === 'battery') rows = [...rows].sort((a, b) => (b.b == null ? -1 : b.b) - (a.b == null ? -1 : a.b) || byModel(a, b));
+    if (!priced() && (state.sort === 'low' || state.sort === 'high')) state.sort = 'model';
+    if (state.sort === 'low') rows = [...rows].sort((a, b) => (a.pr == null ? 1e9 : a.pr) - (b.pr == null ? 1e9 : b.pr) || byModel(a, b));
+    if (state.sort === 'high') rows = [...rows].sort((a, b) => (b.pr == null ? -1 : b.pr) - (a.pr == null ? -1 : a.pr) || byModel(a, b));
+    const n = rows.reduce((s, g) => s + g.qty, 0);
+    $('#inv-n').textContent = n + (n === 1 ? ' unit' : ' units');
+    if (!rows.length) { $('#tbl').innerHTML = '<div class="empty">Nothing matches. Clear the search or choose another model or grade.</div>'; $('#more').hidden = true; return; }
+    const shown = rows.slice(0, state.limit); let html = '', last = null;
+    for (const g of shown) {
+      if (state.sort === 'model' && !state.model && g.d !== last) { last = g.d; const c = rows.filter(x => x.d === g.d).reduce((s, x) => s + x.qty, 0); html += `<div class="group">${esc(g.d)} <span>${c} available</span></div>`; }
+      html += rowHtml(g);
+    }
+    $('#tbl').innerHTML = html;
+    $('#more').hidden = rows.length <= state.limit; $('#more').textContent = 'Show ' + Math.min(150, rows.length - state.limit) + ' more';
+  }
+
+  /* request list */
+  const line = (g, n) => `${n} × ${g.d}${g.m ? ' ' + g.m : ''}${g.c ? ' ' + g.c : ''} · ${g.p || 'carrier n/a'} · ${gLabel(g.g)}${g.b == null ? '' : ' · ' + g.b + '% battery'}${g.gt === 1 ? ' · GT' : g.gt === 2 ? ' · No GT' : ''} ${!priced() ? '' : ' · ' + (g.pr == null ? 'price?' : money(g.pr) + (n > 1 ? ' each' : ''))}${g.i ? ' · IMEI …' + g.i : ''}`;
+  function message() {
+    const ids = Object.keys(cart); const total = ids.reduce((s, k) => s + cart[k], 0);
+    const t = sums();
+    return `Hi ${co.name || 'XK Distribution'}, I'd like to order:\n` + ids.map((k, i) => (i + 1) + '. ' + line(map.get(k), cart[k])).join('\n') + `\nTotal: ${total} unit${total === 1 ? '' : 's'}` + (priced() ? `, ${money(t.sum)}${t.ask ? ' plus ' + t.ask + ' to be priced' : ''}` : '');
+  }
+  function sums() { let sum = 0, ask = 0; for (const k in cart) { const g = map.get(k); if (g.pr == null) ask += cart[k]; else sum += g.pr * cart[k]; } return { sum, ask }; }
+  function drawCart() {
+    const ids = Object.keys(cart).sort((a, b) => byModel(map.get(a), map.get(b))); const total = ids.reduce((s, k) => s + cart[k], 0); const label = total + (total === 1 ? ' unit' : ' units');
+    $('#items').innerHTML = ids.length ? ids.map(k => { const g = map.get(k); return `<div class="item" data-id="${esc(k)}"><div class="t">${esc(g.d)}<small>${esc([g.m, g.c, g.p, gLabel(g.g), g.b == null ? '' : g.b + '%', !priced() ? '' : g.pr == null ? 'Ask' : money(g.pr), g.i ? '···' + g.i : ''].filter(Boolean).join(' · '))}</small></div><div class="step"><button type="button" data-d="-1" aria-label="Remove one">−</button><b>${cart[k]}</b><button type="button" data-d="1" aria-label="Add one" ${cart[k] >= g.qty ? 'disabled' : ''}>+</button></div></div>`; }).join('') : '<div class="hint">Tick the units you want in the inventory. They collect here, ready to send to us.</div>';
+    $('#cart-n').textContent = label; const t = sums(); $('#cart-total').textContent = priced() ? money(t.sum) + (t.ask ? ' +' : '') : 'Sign in'; $('#cart-units').textContent = label + (priced() && t.ask ? ' · ' + t.ask + ' to be priced' : ''); $('#nav-n').textContent = total; $('#nav-n').dataset.n = total; $('#dock-n').textContent = label;
+    $('#dock-sum').textContent = priced() ? money(sums().sum) + (sums().ask ? ' + items to price' : '') + ' on your list' : 'on your list';
+    $('#dock').hidden = !total || $('#cart').classList.contains('show');
+    const msg = total ? message() : '';
+    $('#send-wa').href = waUrl(msg || `Hi ${co.name || 'XK Distribution'}, I'd like to ask about your stock.`);
+    $('#send-mail').href = 'mailto:' + (co.email || '') + '?subject=' + encodeURIComponent('Order request: ' + label) + '&body=' + encodeURIComponent(msg);
+    $('#copy').disabled = !total; $('#clear').hidden = !total; $('#place').disabled = !total;
+    if (!total) { $('#oform').hidden = true; $('#place').hidden = false; }
+    if (total) $('#done').hidden = true;
+    keep();
+  }
+  function setQty(id, n) { const g = map.get(id); if (!g) return; n = Math.max(0, Math.min(g.qty, n)); if (n) cart[id] = n; else delete cart[id]; drawCart();
+    document.querySelectorAll('.unit').forEach(r => { if (r.dataset.id === id) { r.classList.toggle('on', n > 0); r.querySelector('input').checked = n > 0; } }); }
+  const sheet = on => { $('#cart').classList.toggle('show', on); $('#scrim').hidden = !on; drawCart(); };
+
+  /* events */
+  $('#tbl').addEventListener('change', e => { const r = e.target.closest('.unit'); if (r) setQty(r.dataset.id, e.target.checked ? 1 : 0); });
+  $('#items').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; const id = b.closest('.item').dataset.id; setQty(id, (cart[id] || 0) + +b.dataset.d); });
+  const mega = on => { $('#mega').hidden = !on; $('#mega-scrim').hidden = !on; $('#menu-btn').setAttribute('aria-expanded', on); };
+  function pick(type, model, jump) { state.type = type; state.model = model; state.limit = 150; mega(false); drawModels(); draw(); if (jump) $('#inv').scrollIntoView({ block: 'start' }); }
+  $('#tabs').addEventListener('click', e => { if (e.target.closest('#menu-btn')) { mega($('#mega').hidden); return; } const b = e.target.closest('[data-t]'); if (!b) return; pick(state.type === b.dataset.t && !state.model ? 'All' : b.dataset.t, '', false); });
+  $('#models').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) pick('All', b.dataset.m, true); });
+  $('#feat').addEventListener('click', e => { const b = e.target.closest('[data-ft]'); if (b) pick(b.dataset.ft, '', true); });
+  $('#picked').addEventListener('click', () => pick('All', '', false));
+  $('#mega-scrim').addEventListener('click', () => mega(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mega').hidden) mega(false); });
+  $('#q').addEventListener('input', e => { state.q = e.target.value; state.limit = 150; draw(); });
+  for (const k of ['grade', 'carrier', 'sort']) $('#' + k).addEventListener('change', e => { state[k] = e.target.value; state.limit = 150; draw(); });
+  $('#more').addEventListener('click', () => { state.limit += 150; draw(); });
+  $('#clear').addEventListener('click', () => { cart = {}; drawCart(); draw(); });
+  $('#copy').addEventListener('click', async () => { const said = $('#said'); try { await navigator.clipboard.writeText(message()); said.textContent = 'List copied. Paste it into a message to us.'; } catch (e) { said.textContent = 'Could not copy here. Use WhatsApp or email instead.'; } });
+  /* place an order: signed-in buyers only, goes straight to XK's order inbox */
+  const tok = () => { try { return localStorage.getItem(TOK) || ''; } catch (e) { return ''; } };
+  $('#place').addEventListener('click', () => {
+    if (!me) { openAuth('in'); return; }
+    $('#o-who').textContent = 'Ordering as ' + (me.business || me.name) + ' (' + me.email + '). We ship to the address on your account unless your note says otherwise.';
+    $('#oform').hidden = false; $('#place').hidden = true; $('#o-err').textContent = ''; $('#o-note').focus();
+  });
+  $('#oform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#o-err'); err.textContent = '';
+    const ids = Object.keys(cart); if (!ids.length) return;
+    if (!me) { openAuth('in'); return; }
+    const items = ids.map(k => { const g = map.get(k); return { d: g.d, m: g.m, c: g.c, p: g.p, g: g.g, b: g.b, i: g.i, pr: g.pr, gt: g.gt, n: cart[k], q: g.stock || g.qty }; });
+    const btn = $('#o-send'); btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await fetch(API + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok() }, body: JSON.stringify({ note: $('#o-note').value.trim(), items }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) { signedOut(); openAuth('in'); throw new Error('signed out'); }
+      if (r.status === 409) { await loadHeld(); throw new Error('taken'); }
+      if (!r.ok || !j.ok) throw new Error(j.error || 'status ' + r.status);
+      const t = sums(), n = ids.reduce((s, k) => s + cart[k], 0);
+      cart = {}; $('#o-note').value = ''; drawCart(); draw(); loadHeld();
+      const d = $('#done'); d.innerHTML = `<b>Order ${esc(j.id)} received</b>${n} unit${n === 1 ? '' : 's'}${t.sum ? ', ' + money(t.sum) : ''}. We'll check each unit and send your invoice to ${esc(me.email)}.${payParse(PAY).length ? `<button class="btn light full" type="button" id="done-pay">How to pay</button>` : ''}`; d.hidden = false; const dp = $('#done-pay'); if (dp) dp.addEventListener('click', openAcct);
+      d.scrollIntoView({ block: 'nearest' });
+    } catch (x) {
+      err.textContent = x.message === 'signed out' ? 'Please sign in again, then send your order.' : x.message === 'taken' ? 'Some units on your list were just ordered by another buyer and have been removed. Please check your list and send again.' : 'Your order did not go through. Please try again, or send your list on WhatsApp below.';
+    } finally { btn.disabled = false; btn.textContent = 'Send order'; }
+  });
+
+  /* sign in / create account */
+  const auth = $('#auth');
+  function tabAuth(which) { $('#t-in').setAttribute('aria-pressed', which === 'in'); $('#t-up').setAttribute('aria-pressed', which === 'up'); $('#f-in').hidden = which !== 'in'; $('#f-up').hidden = which !== 'up'; $('#u-ok').hidden = true; }
+  function openAuth(which) { sheet(false); tabAuth(which); auth.hidden = false; (which === 'in' ? $('#i-email') : $('#u-name')).focus(); }
+  const closeAuth = () => { auth.hidden = true; };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-auth]'); if (b) { e.preventDefault(); openAuth(b.dataset.auth); } });
+  $('#signin-top').addEventListener('click', () => openAuth('in'));
+  $('#t-in').addEventListener('click', () => tabAuth('in'));
+  $('#t-up').addEventListener('click', () => tabAuth('up'));
+  $('#auth-x').addEventListener('click', closeAuth);
+  auth.addEventListener('click', e => { if (e.target === auth) closeAuth(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !auth.hidden) closeAuth(); });
+  const post = async (path, b) => { const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; };
+  $('#f-in').addEventListener('submit', async e => {
+    e.preventDefault(); const err = $('#i-err'); err.textContent = '';
+    const email = $('#i-email').value.trim(), password = $('#i-pw').value;
+    if (!email || !password) { err.textContent = 'Please enter your email and password.'; return; }
+    const btn = $('#i-go'); btn.disabled = true; btn.textContent = 'Signing in…';
+    try { const j = await post('/login', { email, password }); try { localStorage.setItem(TOK, j.token); } catch (x) {} $('#i-pw').value = ''; closeAuth(); await loadMe(); }
+    catch (x) { err.textContent = x.message === 'Failed to fetch' ? 'Could not reach our server. Please try again.' : x.message; }
+    finally { btn.disabled = false; btn.textContent = 'Sign in'; }
+  });
+  $('#f-up').addEventListener('submit', async e => {
+    e.preventDefault(); const err = $('#u-err'); err.textContent = '';
+    const v = k => $('#u-' + k).value.trim();
+    const need = [['name', 'your name'], ['business', 'your business name'], ['email', 'your email'], ['phone', 'your phone number'], ['country', 'your country'], ['address', 'your shipping address'], ['taxid', 'your resale certificate or tax ID']].find(([k]) => !v(k));
+    if (need) { err.textContent = 'Please enter ' + need[1] + '.'; $('#u-' + need[0]).focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { err.textContent = 'That email looks incomplete.'; $('#u-email').focus(); return; }
+    if ($('#u-pw').value.length < 8) { err.textContent = 'Please choose a password of at least 8 characters.'; $('#u-pw').focus(); return; }
+    const btn = $('#u-go'); btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      await post('/signup', { name: v('name'), business: v('business'), email: v('email'), phone: v('phone'), whatsapp: v('whatsapp'), country: v('country'), address: v('address'), taxid: v('taxid'), password: $('#u-pw').value, website: v('web') });
+      $('#f-up').reset(); $('#f-up').hidden = true; $('#u-ok').hidden = false;
+    } catch (x) { err.textContent = x.message === 'Failed to fetch' ? 'Could not reach our server. Please try again.' : x.message; }
+    finally { btn.disabled = false; btn.textContent = 'Create account'; }
+  });
+  function rebuild() { const keepCart = {}; for (const k in cart) { const g = map.get(k); if (g) keepCart[g.id.split('|').slice(0, 9).join('|')] = (keepCart[g.id.split('|').slice(0, 9).join('|')] || 0) + cart[k]; }
+    build(); const next = {}; for (const base in keepCart) { let left = keepCart[base]; for (const g of ALL) if (left > 0 && (g.id === base || g.id.startsWith(base + '|'))) { const n = Math.min(left, g.qty); next[g.id] = n; left -= n; } } loadCart(next);
+    const so = $('#sort'); for (const o of so.options) if (o.value === 'low' || o.value === 'high') o.hidden = !priced();
+    $('#gate').hidden = !!me; $('#signin-top').hidden = !!me; $('#acct').hidden = !me; $('#acct-name').textContent = me ? (me.business || me.name) : ''; $('#acct-ini').textContent = me ? String(me.business || me.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() : '';
+    $('#cart-note').textContent = priced() ? 'Prices are per unit in USD, before shipping. We confirm each unit is still available when you send your list.' : me ? 'Prices are being updated. Please check back shortly.' : 'Sign in with an approved buyer account to see prices and place an order.';
+    $('#place').textContent = me ? 'Place order' : 'Sign in to order';
+    drawModels(); draw(); drawCart(); }
+  let PAY = '';
+  async function loadHeld() { try { const r = await fetch(API + '/held'); const j = await r.json(); if (j && j.held && JSON.stringify(j.held) !== JSON.stringify(HELD)) { HELD = j.held; rebuild(); } } catch (e) {} }
+  /* Payment instructions arrive as plain text from the order service (approved buyers only).
+     "[Wire / ACH]" or a line with no colon such as "USDT TRC20" starts a tab; "Label: value" is a row. */
+  function payParse(t) {
+    const tabs = []; let cur = null;
+    const start = n => { cur = { title: n, rows: [] }; tabs.push(cur); };
+    for (let ln of String(t || '').split(/\r?\n/)) {
+      ln = ln.replace(/^\[\d{1,2}:\d{2}[^\]]*\]\s*[^:]{1,40}:\s*/, '').trim(); if (!ln) continue;
+      const h = /^\[(.+)\]$/.exec(ln);
+      if (h) { start(h[1].trim()); continue; }
+      const m = /^([^:]{1,40}):\s*(.+)$/.exec(ln);
+      if (m) { if (!cur) start('Bank transfer'); cur.rows.push({ l: m[1].trim(), v: m[2].trim() }); continue; }
+      if (/^payment instructions$/i.test(ln)) { start('Wire / ACH'); continue; }
+      if (/^(usdt|usdc|btc|bitcoin|crypto|zelle|wire|ach|paypal|cash ?app|venmo)\b/i.test(ln)) { start(ln); continue; }
+      if (!cur) start('Bank transfer');
+      const b = /^(.+?)\s*\((.+)\)$/.exec(ln);
+      if (b && !cur.rows.length) { cur.rows.push({ l: 'Beneficiary', v: b[1] }, { l: 'Bank', v: b[2] }); continue; }
+      cur.rows.push({ l: /^[A-Za-z0-9]{26,}$/.test(ln) ? 'Address' : '', v: ln });
+    }
+    return tabs.filter(x => x.rows.length);
+  }
+  let payTab = 0;
+  const ST = { new: ['Received', 'warn'], confirmed: ['Confirmed', 'ok'], invoiced: ['Invoiced', 'ok'], cancelled: ['Cancelled', 'off'] };
+  async function loadOrders() {
+    try {
+      const r = await fetch(API + '/my/orders', { headers: { Authorization: 'Bearer ' + tok() } }); if (!r.ok) return; const j = await r.json(), os = j.orders || [];
+      $('#myorders').hidden = !os.length;
+      $('#orows').innerHTML = os.map(o => { const st = ST[o.st] || ST.new, when = new Date(o.at);
+        return `<details class="orow"><summary><span><b>${esc(o.id)}</b><small>${isNaN(when) ? '' : esc(when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))} · ${o.units} unit${o.units === 1 ? '' : 's'}${o.inv ? ' · invoice ' + esc(o.inv) : ''}</small></span><span class="ost ${st[1]}">${st[0]}</span><b>${o.total ? money(o.total) : ''}</b></summary>
+          <ul>${(o.items || []).map(x => `<li>${x.n > 1 ? x.n + ' × ' : ''}${esc([x.d, x.m, x.c, x.p, gLabel(x.g)].filter(Boolean).join(' · '))}${x.i ? ' <span class="imei">···' + esc(x.i) + '</span>' : ''}${x.pr ? ' — ' + money(x.pr) : ''}</li>`).join('')}</ul></details>`; }).join('');
+    } catch (e) {}
+  }
+  const COPY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  function drawPay() {
+    const tabs = payParse(PAY); $('#paycard').hidden = !tabs.length; if (!tabs.length) return;
+    if (payTab >= tabs.length) payTab = 0;
+    $('#ptabs').hidden = tabs.length < 2;
+    $('#ptabs').innerHTML = tabs.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${i === payTab}">${esc(t.title)}</button>`).join('');
+    $('#prows').innerHTML = tabs[payTab].rows.map((r, i) => `<div class="prow"><div>${r.l ? `<small>${esc(r.l)}</small>` : ''}<span>${esc(r.v)}</span></div><button type="button" data-c="${i}" aria-label="Copy ${esc(r.l || 'value')}" title="Copy">${COPY}</button></div>`).join('');
+  }
+  function openAcct() {
+    if (!me) return openAuth('in');
+    sheet(false); $('#acctm-h').textContent = me.business || me.name || '';
+    const row = (l, v) => v ? `<div class="drow"><span>${l}</span><span>${esc(v)}</span></div>` : '';
+    $('#adetails').innerHTML = row('Business', me.business) + row('Contact', me.name) + row('Email', me.email) + row('Phone', me.phone) + row('WhatsApp', me.whatsapp) + row('Country', me.country) + row('Ships to', me.address);
+    drawPay(); $('#acctm').hidden = false; loadOrders();
+  }
+  $('#acct-open').addEventListener('click', openAcct);
+  $('#acctm-x').addEventListener('click', () => { $('#acctm').hidden = true; });
+  $('#acctm').addEventListener('click', e => { if (e.target === $('#acctm')) $('#acctm').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#acctm').hidden = true; });
+  $('#ptabs').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { payTab = +b.dataset.i; drawPay(); } });
+  $('#prows').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-c]'); if (!b) return;
+    const r = (payParse(PAY)[payTab] || { rows: [] }).rows[+b.dataset.c]; if (!r) return;
+    try { await navigator.clipboard.writeText(r.v); b.classList.add('ok'); b.innerHTML = '✓'; setTimeout(() => { b.classList.remove('ok'); b.innerHTML = COPY; }, 1400); } catch (x) {}
+  });
+  function signedOut() { me = null; PR = null; PAY = ''; $('#acctm').hidden = true; $('#prows').innerHTML = ''; $('#ptabs').innerHTML = ''; $('#orows').innerHTML = ''; try { localStorage.removeItem(TOK); } catch (e) {} rebuild(); }
+  async function loadMe() {
+    if (!tok()) { rebuild(); return; }
+    try {
+      const r = await fetch(API + '/me', { headers: { Authorization: 'Bearer ' + tok() } });
+      if (r.status === 401) { signedOut(); return; }
+      const j = await r.json(); me = j.account; PAY = typeof j.pay === 'string' ? j.pay : '';
+      PR = j.prices && j.prices.v === DATA.pv && Array.isArray(j.prices.pr) && j.prices.pr.length === (DATA.units || []).length ? j.prices.pr : null;
+    } catch (e) { /* offline: stay as is */ }
+    rebuild();
+  }
+  $('#signout').addEventListener('click', async () => { const t = tok(); signedOut(); try { await fetch(API + '/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }); } catch (e) {} });
+  $('#open-list').addEventListener('click', () => sheet(!$('#cart').classList.contains('show')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cart').classList.contains('show') && $('#auth').hidden) sheet(false); });
+  $('#dock-open').addEventListener('click', () => sheet(true));
+  $('#close-list').addEventListener('click', () => sheet(false));
+  $('#scrim').addEventListener('click', () => sheet(false));
+
+  rebuild(); loadMe(); loadHeld(); setInterval(loadHeld, 120000);
+})();
+</script>
+</body>
+</html>
