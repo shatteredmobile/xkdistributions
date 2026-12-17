@@ -76,6 +76,72 @@ async function isAdmin(req, env) { // the sync task's key, or the owner signed i
   const m = /^Bearer (xka_[a-f0-9]+)$/.exec(req.headers.get('Authorization') || '');
   return !!(m && await env.ORDERS.get('as:' + m[1]));
 }
+// One small KV entry that changes whenever orders, accounts or intake change, so the ledger can poll cheaply (one read) and fetch everything only after a change.
+const bump = env => env.ORDERS.put('rev', Date.now().toString(36) + randHex(3));
+async function listAll(env, prefix, max, map) { const out = []; let cursor; do { const r = await env.ORDERS.list({ prefix, cursor }); for (const k of r.keys) { const v = await env.ORDERS.get(k.name); if (v) out.push(map(JSON.parse(v), k.name)); } cursor = r.list_complete ? null : r.cursor; } while (cursor && out.length < max); return out; }
+async function setAccountStatus(env, emailRaw, status) {
+  const email = clip(emailRaw, 120).toLowerCase();
+  if (!['approved', 'rejected', 'pending'].includes(status)) return { error: 'bad status', code: 400 };
+  const a = JSON.parse(await env.ORDERS.get('a:' + email) || 'null');
+  if (!a) return { error: 'no such account', code: 404 };
+  a.status = status; a.decidedAt = new Date().toISOString();
+  await env.ORDERS.put('a:' + email, JSON.stringify(a)); await bump(env);
+  return { ok: true, account: adminAccount(a) };
+}
+async function setOrderStatus(env, key, st, inv) {
+  key = String(key || ''); st = String(st || '');
+  if (!key.startsWith('o:') || !['new', 'confirmed', 'cancelled', 'invoiced'].includes(st)) return { error: 'bad request', code: 400 };
+  const o = JSON.parse(await env.ORDERS.get(key) || 'null');
+  if (!o) return { error: 'no such order', code: 404 };
+  o.st = st; o.stAt = new Date().toISOString(); if (inv != null) o.inv = clip(inv, 40);
+  await env.ORDERS.put(key, JSON.stringify(o), { expirationTtl: 90 * 86400 });
+  let held = (await heldLoad(env)).filter(x => x.o !== key); // a cancelled order lets its units go; any other state holds them
+  if (st !== 'cancelled') for (const x of o.items || []) held.push({ k: sigOf(x), n: x.n, o: key, at: o.at });
+  await env.ORDERS.put('held', JSON.stringify(held)); await bump(env);
+  return { ok: true };
+}
+// ---- connector for the Device Ledger (MCP over HTTP, stateless). The link itself is the key: /mcp/<token>. ----
+const MCP_TOOLS = [
+  { name: 'changes', description: 'Website orders, buyer sign-ups and intake phones for the Device Ledger. Pass the rev from the last answer; when nothing changed the answer is just {rev, changed:false}.', inputSchema: { type: 'object', properties: { rev: { type: 'string', description: 'rev from the previous answer, or empty' } } }, annotations: { readOnlyHint: true } },
+  { name: 'decide', description: 'Record a decision made in the Device Ledger: an order state (kind "order", key, st new|confirmed|cancelled|invoiced, optional inv) or a sign-up decision (kind "account", email, status approved|rejected|pending).', inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['order', 'account'] }, key: { type: 'string' }, st: { type: 'string' }, inv: { type: 'string' }, email: { type: 'string' }, status: { type: 'string' } }, required: ['kind'] } },
+];
+async function mcpCall(env, name, a) {
+  a = a && typeof a === 'object' ? a : {};
+  if (name === 'changes') {
+    let rev = await env.ORDERS.get('rev'); if (!rev) { await bump(env); rev = await env.ORDERS.get('rev'); }
+    if (a.rev && a.rev === rev) return { rev, changed: false };
+    return { rev, changed: true,
+      orders: await listAll(env, 'o:', 500, (o, k) => ({ ...o, key: k })),
+      accounts: await listAll(env, 'a:', 2000, o => { const x = adminAccount(o); delete x.ip; return x; }),
+      intake: await listAll(env, 'i:', 1000, o => o) };
+  }
+  if (name === 'decide') {
+    if (a.kind === 'order') return setOrderStatus(env, a.key, a.st, a.inv);
+    if (a.kind === 'account') return setAccountStatus(env, a.email, String(a.status || ''));
+    return { error: 'bad kind' };
+  }
+  return null;
+}
+async function mcpHandle(req, env) {
+  const J = (o, status = 200) => new Response(o == null ? null : JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  if (req.method !== 'POST') return J({ jsonrpc: '2.0', error: { code: -32000, message: 'POST only' }, id: null }, 405);
+  let m; try { m = await body(req, 20000); } catch (e) { return J({ jsonrpc: '2.0', error: { code: -32700, message: 'parse error' }, id: null }, 400); }
+  const one = async q => {
+    if (!q || typeof q !== 'object' || q.id === undefined || q.id === null) return null; // notification
+    const ok = result => ({ jsonrpc: '2.0', id: q.id, result });
+    if (q.method === 'initialize') return ok({ protocolVersion: (q.params && q.params.protocolVersion) || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'xk-orders', version: '1.0.0' } });
+    if (q.method === 'ping') return ok({});
+    if (q.method === 'tools/list') return ok({ tools: MCP_TOOLS });
+    if (q.method === 'tools/call') {
+      let r; try { r = await mcpCall(env, q.params && q.params.name, q.params && q.params.arguments); } catch (e) { r = { error: 'failed' }; }
+      if (r === null) return { jsonrpc: '2.0', id: q.id, error: { code: -32602, message: 'unknown tool' } };
+      return ok({ content: [{ type: 'text', text: JSON.stringify(r) }], isError: !!r.error });
+    }
+    return { jsonrpc: '2.0', id: q.id, error: { code: -32601, message: 'method not found' } };
+  };
+  if (Array.isArray(m)) { const out = (await Promise.all(m.map(one))).filter(Boolean); return out.length ? J(out) : J(null, 202); }
+  const r = await one(m); return r ? J(r) : J(null, 202);
+}
 async function body(req, max = 20000) {
   const t = await req.text();
   if (t.length > max) throw new Error('too large');
@@ -87,6 +153,18 @@ export default {
     const url = new URL(req.url), origin = req.headers.get('Origin') || '', h = cors(origin), P = url.pathname, M = req.method;
     if (M === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    if (P.startsWith('/.well-known/')) return json({ error: 'not found' }, 404, h);
+    if (P.startsWith('/mcp/') && P !== '/mcp/key') { // the Device Ledger's connector
+      const tok = P.slice(5), want = await env.ORDERS.get('mcp:key');
+      if (!want || !same(tok, want)) return json({ error: 'not found' }, 404, h);
+      return mcpHandle(req, env);
+    }
+    if (P === '/mcp/key') { // owner: GET shows the connector link, POST makes a new one (the old link stops working)
+      if (!await isAdmin(req, env)) return json({ error: 'unauthorized' }, 401, h);
+      let k = await env.ORDERS.get('mcp:key');
+      if (M === 'POST' || !k) { k = 'xkm_' + randHex(24); await env.ORDERS.put('mcp:key', k); }
+      return json({ ok: true, url: url.origin + '/mcp/' + k }, 200, h);
+    }
 
     // ---- buyer: sign up ----
     if (P === '/signup' && M === 'POST') {
@@ -103,7 +181,7 @@ export default {
       if (old && old.status !== 'rejected') return json({ error: old.status === 'approved' ? 'There is already an account for that email. Please sign in.' : 'We already have a sign-up for that email. We will be in touch once it is reviewed.' }, 409, h);
       const salt = randHex(16);
       const a = { ...f, salt, hash: await hashPassword(pw, salt), status: 'pending', at: new Date().toISOString(), ip, ipCountry: req.headers.get('CF-IPCountry') || '' };
-      await env.ORDERS.put('a:' + f.email, JSON.stringify(a));
+      await env.ORDERS.put('a:' + f.email, JSON.stringify(a)); await bump(env);
       return json({ ok: true }, 200, h);
     }
 
@@ -159,7 +237,7 @@ export default {
         country: req.headers.get('CF-IPCountry') || '' };
       await env.ORDERS.put('o:' + stamp + ':' + id, JSON.stringify(order), { expirationTtl: 90 * 86400 });
       for (const x of items) held.push({ k: sigOf(x), n: x.n, o: 'o:' + stamp + ':' + id, at: stamp });
-      await env.ORDERS.put('held', JSON.stringify(held));
+      await env.ORDERS.put('held', JSON.stringify(held)); await bump(env);
       return json({ ok: true, id }, 200, h);
     }
 
@@ -205,13 +283,8 @@ export default {
     if (P === '/accounts/status' && M === 'POST') { // {email, status: approved|rejected|pending}
       if (!await isAdmin(req, env)) return json({ error: 'unauthorized' }, 401, h);
       let b; try { b = await body(req, 2000); } catch (e) { return json({ error: 'bad body' }, 400, h); }
-      const email = clip(b.email, 120).toLowerCase(), status = String(b.status || '');
-      if (!['approved', 'rejected', 'pending'].includes(status)) return json({ error: 'bad status' }, 400, h);
-      const a = JSON.parse(await env.ORDERS.get('a:' + email) || 'null');
-      if (!a) return json({ error: 'no such account' }, 404, h);
-      a.status = status; a.decidedAt = new Date().toISOString();
-      await env.ORDERS.put('a:' + email, JSON.stringify(a));
-      return json({ ok: true, account: adminAccount(a) }, 200, h);
+      const r = await setAccountStatus(env, b.email, String(b.status || ''));
+      return r.error ? json({ error: r.error }, r.code, h) : json(r, 200, h);
     }
     if (P === '/accounts/password' && M === 'POST') { // owner sets a temporary password: {email, password}
       if (!await isAdmin(req, env)) return json({ error: 'unauthorized' }, 401, h);
@@ -247,7 +320,7 @@ export default {
         grade: clip(b.grade, 20), notes: clip(b.notes, 300), flags: clip(Array.isArray(b.flags) ? b.flags.join(', ') : b.flags, 400), review: !!b.review,
         deviceType: clip(b.deviceType, 20), carrierCheck: b.carrierCheck && typeof b.carrierCheck === 'object' ? clip(JSON.stringify(b.carrierCheck), 1500) : clip(b.carrierCheck, 1500),
         locked: !!b.locked, platform: clip(b.platform, 20), station: clip(b.station, 40) };
-      await env.ORDERS.put('i:' + ident, JSON.stringify(rec));
+      await env.ORDERS.put('i:' + ident, JSON.stringify(rec)); await bump(env);
       return json({ ok: true, id: rec.id }, 200, h);
     }
     if (P === '/intake' && M === 'GET') {
@@ -300,16 +373,8 @@ export default {
     if (P === '/orders/status' && M === 'POST') { // {key, st: new|confirmed|cancelled} — the admin page's own marker
       if (!await isAdmin(req, env)) return json({ error: 'unauthorized' }, 401, h);
       let b; try { b = await body(req, 2000); } catch (e) { return json({ error: 'bad body' }, 400, h); }
-      const key = String(b.key || ''), st = String(b.st || '');
-      if (!key.startsWith('o:') || !['new', 'confirmed', 'cancelled', 'invoiced'].includes(st)) return json({ error: 'bad request' }, 400, h);
-      const o = JSON.parse(await env.ORDERS.get(key) || 'null');
-      if (!o) return json({ error: 'no such order' }, 404, h);
-      o.st = st; o.stAt = new Date().toISOString(); if (b.inv != null) o.inv = clip(b.inv, 40);
-      await env.ORDERS.put(key, JSON.stringify(o), { expirationTtl: 90 * 86400 });
-      let held = (await heldLoad(env)).filter(x => x.o !== key); // a cancelled order lets its units go; any other state holds them
-      if (st !== 'cancelled') for (const x of o.items || []) held.push({ k: sigOf(x), n: x.n, o: key, at: o.at });
-      await env.ORDERS.put('held', JSON.stringify(held));
-      return json({ ok: true }, 200, h);
+      const r = await setOrderStatus(env, b.key, b.st, b.inv);
+      return r.error ? json({ error: r.error }, r.code, h) : json(r, 200, h);
     }
 
     return json({ ok: true, service: 'XK Distribution orders' }, 200, h);

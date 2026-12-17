@@ -68,6 +68,12 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
     <div class="tabs"><button type="button" data-tab="accounts" aria-pressed="true">Sign-ups<span class="n" id="n-acc" hidden></span></button><button type="button" data-tab="orders" aria-pressed="false">Orders<span class="n" id="n-ord" hidden></span></button></div>
     <div class="filter" id="filter"></div>
     <div id="list"></div>
+    <details id="conn" style="margin-top:28px;border:1px solid #d9dde1;border-radius:12px;padding:12px 14px;background:#fff">
+      <summary style="cursor:pointer;font-weight:600">Live connection for the Device Ledger</summary>
+      <p class="status" style="margin:10px 0">This private link lets the Device Ledger pick up new orders, sign-ups and intake phones by itself. Add it once in Claude under Settings, Connectors, Add custom connector, with the name <b>XK Orders</b>. Treat it like a password: anyone who has it can read your orders.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="conn-show">Show link</button><input id="conn-url" readonly hidden style="flex:1;min-width:220px;padding:8px 10px;border:1px solid #c9ced4;border-radius:8px;font:13px ui-monospace,monospace"><button class="btn" type="button" id="conn-copy" hidden>Copy</button><button class="btn" type="button" id="conn-new" hidden title="The old link stops working">Make a new link</button></div>
+      <p class="err" id="conn-err" role="alert"></p>
+    </details>
   </div>
 </div>
 <script>
@@ -107,6 +113,10 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
   });
   $('#out').addEventListener('click', async () => { try { await api('/admin/logout', 'POST', {}); } catch (e) {} signedOut(); });
   $('#refresh').addEventListener('click', load);
+  async function connLink(method) { const err = $('#conn-err'); err.textContent = ''; try { const j = await api('/mcp/key', method, method === 'POST' ? {} : undefined); const i = $('#conn-url'); i.value = j.url; i.hidden = false; $('#conn-copy').hidden = false; $('#conn-new').hidden = false; $('#conn-show').hidden = true; } catch (x) { err.textContent = x.message; } }
+  $('#conn-show').addEventListener('click', () => connLink('GET'));
+  $('#conn-new').addEventListener('click', () => { if (confirm('Make a new link? The old one stops working and you will need to update the connector in Claude.')) connLink('POST'); });
+  $('#conn-copy').addEventListener('click', async () => { const i = $('#conn-url'); try { await navigator.clipboard.writeText(i.value); $('#conn-copy').textContent = 'Copied'; } catch (x) { i.select(); document.execCommand('copy'); $('#conn-copy').textContent = 'Copied'; } setTimeout(() => { $('#conn-copy').textContent = 'Copy'; }, 1500); });
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; draw(); }));
 
   async function load() {
